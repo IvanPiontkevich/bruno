@@ -1,44 +1,39 @@
 Pass: 1
-Round: 2
+Round: 3
 Critical: 0
 Unfinished: 0
 Warnings: 3
-Pipelines: bruno none (no CI check run or workflow run found for code commit 1bc13b54f; CI trigger is pull requests and pushes to main and release/v*)
+Pipelines: bruno none (no CI check run or workflow run found for code commit 308ba9900; CI trigger is pull requests and pushes to main and release/v*)
 
 ## Verification Report: response-comparison-diff-mode
 | Dimension | Status |
 |---|---|
-| Completeness | 25/25 tasks ticked and built; 6/6 acceptance criteria (S1/AC-1 to S1/AC-6) have spec files naming them |
-| Correctness | Reviewer blocking items checked in code: recursive masking of added, removed and changed subtrees (jsonDiff.js, mask.js redactTree); maskTextLine handles escaped quotes and key=value; failed-run messages masked (compareEntries.js); toRawResponse(null) safe (requestAdapter.js); worker onerror sets error state (useCompareResult.js); BR-2 ordering by timestamp (selection.js orderByTime); binary bodies by size and hash; redacted bodies "not compared" and not counted; metric rows not counted; "No differences found" per block; BodyDiff uses Virtuoso with scrollToIndex; row keydown ignores events from child controls (TimelineItem/index.js); "One of the selected runs is no longer available" notice (Notice.js); CompareDiff StyledWrapper with added, removed and changed colours and a two-column grid |
-| Coherence | Followed. Dependency direction kept: bruno-common stays platform-neutral, redaction shared with bruno-electron ai/context.js. Changed file outside task paths is only what the artifact notes already list |
+| Completeness | 25/25 tasks ticked and built; 6/6 acceptance criteria (S1/AC-1 to S1/AC-6) have spec scenarios and tasks |
+| Correctness | Round 3 reviewer items checked in code and tests: the sensitive ancestor flag passes to children (jsonDiff.js diffJson, test with {token:{value}}); form pairs masked by name before joining, form value a%26b%2Cc (compareEntries.spec.js); multiline multipart password masked (compareEntries.spec.js); invalid JSON "token": ["x"] masked up to the matching bracket (mask.js protectText, compareEntries.spec.js); statuses computed on raw values through placeholders; diffLines called with maxEditLength 5000 and a notice (bodyDiff.js, Notice.js); row colours by data-status for changed, added and removed, metric rows excluded (CompareDiff/StyledWrapper.js); "Body not compared" instead of "No differences found" (Summary.js, BodyDiff.js) |
+| Coherence | Followed. Redaction rules shared from bruno-common with bruno-electron ai/context.js; changed files are inside the task paths and the round 3 commit 308ba9900 |
 
 ## CRITICAL
 None.
 
 ## UNFINISHED
-None. Every task is ticked and the round 2 reviewer items are built.
+None. Every task is ticked and every round 3 reviewer item is built.
 
 ## WARNING
-- W1: packages/bruno-app/src/components/Sidebar/BulkImportCollectionLocation/index.spec.js, test "applies the settings only to OpenAPI specs": Exceeded timeout of 5000 ms (6168 ms). Fails when run alone in the fresh clone, 1 of 38 tests. The file is not in the story diff; it imports @usebruno/common, which this story extended. Suspected image slowness; not checked against origin/main. Re-run it on a faster run or check whether it passes on main before merge.
-- W2: No CI pipeline for the code commit 1bc13b54f. The GitHub API returned no check runs or workflow runs for it. Confirm that tests-linux.yml and lint-checks run on the story merge request, or record the pipeline before merge.
-- W3: Image limits listed in /workspace/execution/bruno.md were used as the profile says, not investigated again: bruno-electron node:sqlite suites run on Node 24 (Runtime, Test limits); bruno-app runs on Node 20 (canvas, Image limits); bruno-electron as a whole package is too large for the command budget, so it ran in parts (Test limits); Workaround (1) build order and Workaround (5) bruno-common rebuild.
+- W1: Pipelines: no CI check run or workflow run exists for code commit 308ba9900 (GitHub API and gh run list empty). Confirm that tests-linux.yml and lint-checks run on pull request 2, or record the pipeline before merge.
+- W2: Row colours (StyledWrapper.js .compare-row[data-status]) have no unit test and were not checked in a browser. The reviewer asked for colouring by data-status; check it visually on the merge request.
+- W3: Image limits from /workspace/execution/bruno.md, used as the profile says and not investigated again: bruno-electron node:sqlite suites need Node 24 (Runtime); bruno-app runs on Node 20 because canvas cannot be rebuilt for Node 24 (Image limits); bruno-electron runs in parts (Test limits); Workarounds (1) build order and (5) bruno-common rebuild.
 
 ## SUGGESTION
 None.
 
-## Test results (fresh clone of response_comparison_diff_mode at 7bb6b41d2, npm ci, profile build chain, all in the foreground)
+## Test results (fresh clone of response_comparison_diff_mode at 68e3931f6, npm ci, profile build chain, all in the foreground)
+- Clean install (npm ci, Node 20.18.1), profile build chain: exit 0. Lint (npm run lint): 0 errors, 1511 warnings.
 - bruno-common: 27 suites, 772 tests pass.
-- bruno-app src/utils: 72 suites, 1708 tests pass.
-- bruno-app src/components/ResponsePane and Sidebar: 51 pass, 1 fails (W1).
-- bruno-app src/components (rest): 53 suites, 547 tests pass.
-- bruno-app src/hooks, providers, selectors, ui: 66 suites, 719 tests pass.
-- bruno-electron src: 37 suites, 540 tests pass (Node 24).
-- bruno-electron tests/ipc: 6 suites, 380 tests pass (Node 24).
-- bruno-electron tests/utils: 11 suites, 231 pass and 1 skipped (Node 24).
-- bruno-electron tests/network: 12 suites, 198 tests pass (Node 24).
-- bruno-electron tests/app, services, store: 9 suites, 87 tests pass (Node 24).
-- bruno-electron tests root: 17 suites, 164 tests pass (Node 24).
-- Lint and build: the profile build chain passed in the fresh clone (exit 0). Lint was not re-run in this pass; the last lint run in Apply reported 0 errors.
+- bruno-app src/utils: 72 suites, 1713 tests pass.
+- bruno-app src/components/ResponsePane: 27 suites, 127 tests pass.
+- bruno-app src/components/Sidebar/BulkImportCollectionLocation: 1 suite, 38 tests pass (the 5 s timeout seen in round 2 did not recur).
+- bruno-electron src (Node 24): 37 suites, 540 tests pass.
+- Not run in this pass: bruno-electron tests/ parts and the rest of bruno-app components, because no file of those packages changed in round 3 and the round 2 Verify passed them. Dependency of bruno-electron on bruno-common is covered by its src/ suites.
 
 ## Artifact notes
-- No new artifact notes in this pass. The six notes in implementation.md (Apply) stand and were checked against the code.
+- No new artifact notes in this pass. The one note in implementation.md (round 3, Artifact notes: the code commit 308ba9900 Tasks line) stands and was checked against the code.

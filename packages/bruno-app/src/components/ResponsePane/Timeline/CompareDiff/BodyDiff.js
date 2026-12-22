@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { Virtuoso } from 'react-virtuoso';
 import ChangeNavigation from './ChangeNavigation';
 import { orientRow } from './orient';
 
@@ -19,9 +20,11 @@ export const ignoreWhitespaceChanges = (rows) => {
   return out;
 };
 
+const isChangedRow = (row) => row.status !== 'same' && row.status !== 'not compared';
+
 const isText = (row) => row.kind === 'text';
 
-const sideBySideCells = (row) => {
+const sideCells = (row) => {
   if (isText(row)) return [{ text: row.valueA, className: `is-${row.status}` }, { text: row.valueB, className: `is-${row.status}` }];
   if (row.status === 'same') return [{ text: `${row.name}: ${row.valueA}`, className: 'is-same' }, { text: `${row.name}: ${row.valueB}`, className: 'is-same' }];
   return [
@@ -46,67 +49,73 @@ const inlineLines = (row) => {
   return [{ sign: ' ', text: `${row.name}: ${row.valueA}`, className: `is-${row.status}` }];
 };
 
-const BodyBlock = ({ title, rows, layout, swapped, onlyChanges, ignoreWhitespace, changeIndex }) => {
-  const prepared = ignoreWhitespace ? ignoreWhitespaceChanges(rows) : rows;
-  const visible = prepared
-    .filter((row) => !onlyChanges || row.status !== 'same')
-    .map((row) => orientRow(row, swapped));
-  if (visible.length === 0) return null;
+const buildLines = ({ blocks, layout, swapped, onlyChanges, ignoreWhitespace }) => {
+  const lines = [];
+  const changeLines = [];
+  blocks.forEach(({ title, rows }) => {
+    const prepared = ignoreWhitespace ? ignoreWhitespaceChanges(rows) : rows;
+    lines.push({ key: `${title}:title`, type: 'title', title });
+    if (!prepared.some(isChangedRow)) lines.push({ key: `${title}:none`, type: 'none' });
+    prepared
+      .filter((row) => !onlyChanges || row.status !== 'same')
+      .forEach((raw, index) => {
+        const row = orientRow(raw, swapped);
+        const changed = isChangedRow(row);
+        const pieces = layout === 'side'
+          ? [{ type: 'side', cells: sideCells(row) }]
+          : inlineLines(row).map((line) => ({ type: 'inline', ...line }));
+        pieces.forEach((piece, pieceIndex) => {
+          const changeId = changed && pieceIndex === 0 ? changeLines.length : undefined;
+          if (changeId !== undefined) changeLines.push(lines.length);
+          lines.push({ key: `${title}:${index}:${pieceIndex}`, changeId, ...piece });
+        });
+      });
+  });
+  return { lines, changeLines };
+};
+
+const renderLine = (line) => {
+  if (line.type === 'title') return <h4>{line.title}</h4>;
+  if (line.type === 'none') return <div className="compare-empty">No differences found</div>;
+  if (line.type === 'side') {
+    const [left, right] = line.cells;
+    return (
+      <div className="compare-body-line" data-testid="compare-body-line" data-change-index={line.changeId}>
+        <span className={`compare-body-cell ${left.className}`}>{left.text}</span>
+        <span className={`compare-body-cell ${right.className}`}>{right.text}</span>
+      </div>
+    );
+  }
   return (
-    <div className="compare-body-block">
-      <h4>{title}</h4>
-      {layout === 'side' ? (
-        <div className="compare-body-side" role="table">
-          {visible.map((row, index) => {
-            const [left, right] = sideBySideCells(row);
-            const changeId = row.status !== 'same' ? changeIndex.indexOf(`${title}:${index}`) : -1;
-            return (
-              <div key={index} className="compare-body-line" data-change-index={changeId >= 0 ? changeId : undefined} data-testid="compare-body-line">
-                <span className={`compare-body-cell ${left.className}`}>{left.text}</span>
-                <span className={`compare-body-cell ${right.className}`}>{right.text}</span>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <pre className="compare-body-inline">
-          {visible.flatMap((row, index) => inlineLines(row).map((line, lineIndex) => {
-            const changeId = row.status !== 'same' && lineIndex === 0 ? changeIndex.indexOf(`${title}:${index}`) : -1;
-            return (
-              <div key={`${index}-${lineIndex}`} className={`compare-body-line ${line.className}`} data-change-index={changeId >= 0 ? changeId : undefined} data-testid="compare-body-line">
-                <span className="compare-body-sign">{line.sign}</span>{line.text}
-              </div>
-            );
-          }))}
-        </pre>
-      )}
+    <div className={`compare-body-line ${line.className}`} data-testid="compare-body-line" data-change-index={line.changeId}>
+      <span className="compare-body-sign">{line.sign}</span>{line.text}
     </div>
   );
 };
 
 const BodyDiff = ({ requestRows, responseRows, layout, swapped, onlyChanges, ignoreWhitespace }) => {
-  const containerRef = useRef(null);
+  const virtuosoRef = useRef(null);
   const [position, setPosition] = useState(0);
-  const bodyBlocks = [
-    { title: 'Request body', rows: requestRows },
-    { title: 'Response body', rows: responseRows }
-  ];
-  const changeKeys = [];
-  bodyBlocks.forEach(({ title, rows }) => {
-    const prepared = ignoreWhitespace ? ignoreWhitespaceChanges(rows) : rows;
-    prepared
-      .filter((row) => !onlyChanges || row.status !== 'same')
-      .forEach((row, index) => {
-        if (row.status !== 'same') changeKeys.push(`${title}:${index}`);
-      });
-  });
-  const count = changeKeys.length;
+  const { lines, changeLines } = useMemo(
+    () => buildLines({
+      blocks: [
+        { title: 'Request body', rows: requestRows },
+        { title: 'Response body', rows: responseRows }
+      ],
+      layout,
+      swapped,
+      onlyChanges,
+      ignoreWhitespace
+    }),
+    [requestRows, responseRows, layout, swapped, onlyChanges, ignoreWhitespace]
+  );
+  const count = changeLines.length;
   const current = count === 0 ? 0 : Math.min(position, count - 1);
 
   const go = (next) => {
     if (count === 0) return;
     setPosition(next);
-    containerRef.current?.querySelector(`[data-change-index="${next}"]`)?.scrollIntoView?.({ block: 'center' });
+    virtuosoRef.current?.scrollToIndex?.({ index: changeLines[next], align: 'center' });
   };
   const onKeyDown = (ev) => {
     if (ev.key === 'n') go((current + 1) % count);
@@ -114,25 +123,23 @@ const BodyDiff = ({ requestRows, responseRows, layout, swapped, onlyChanges, ign
   };
 
   return (
-    <div className="compare-body" ref={containerRef} onKeyDown={onKeyDown} tabIndex={-1} data-testid="compare-body">
+    <div className="compare-body" onKeyDown={onKeyDown} tabIndex={-1} data-testid="compare-body">
       <ChangeNavigation
         count={count}
         position={current}
         onPrev={() => go((current - 1 + count) % count)}
         onNext={() => go((current + 1) % count)}
       />
-      {bodyBlocks.map(({ title, rows }) => (
-        <BodyBlock
-          key={title}
-          title={title}
-          rows={rows}
-          layout={layout}
-          swapped={swapped}
-          onlyChanges={onlyChanges}
-          ignoreWhitespace={ignoreWhitespace}
-          changeIndex={changeKeys}
+      <div className={layout === 'side' ? 'compare-body-side' : 'compare-body-inline'}>
+        <Virtuoso
+          ref={virtuosoRef}
+          style={{ height: '50vh' }}
+          data={lines}
+          initialItemCount={Math.min(lines.length, 40)}
+          computeItemKey={(_, line) => line.key}
+          itemContent={(_, line) => renderLine(line)}
         />
-      ))}
+      </div>
     </div>
   );
 };

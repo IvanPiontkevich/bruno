@@ -60,6 +60,7 @@ const TimelineItem = ({
     toggleExpand();
   };
   const handleRowKeyDown = (ev) => {
+    if (ev.target !== ev.currentTarget) return;
     if (ev.key === 'Enter' || ev.key === ' ') {
       ev.preventDefault();
       toggleExpand();

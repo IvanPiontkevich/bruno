@@ -61,4 +61,29 @@ describe('Compare BodyDiff', () => {
     fireEvent.keyDown(getByTestId('compare-body'), { key: 'n' });
     expect(getByTestId('compare-change-position')).toHaveTextContent('2 of 2');
   });
+
+  it('S1/AC-3 shows No differences found for each body block without changes', () => {
+    const same = [textRow('same', 'equal line')];
+    const { getAllByText, getByText } = render(
+      <BodyDiff requestRows={same} responseRows={rows} layout="side" swapped={false} onlyChanges={false} ignoreWhitespace={false} />
+    );
+    expect(getAllByText('No differences found')).toHaveLength(1);
+    expect(getByText('Request body')).toBeInTheDocument();
+  });
+
+  it('S1/AC-3 does not count a redacted body as a change', () => {
+    const redacted = [{ group: 'body', name: 'body', status: 'not compared', valueA: '<request body redacted>', valueB: '<request body redacted>' }];
+    const { getByTestId, getAllByText } = render(
+      <BodyDiff requestRows={redacted} responseRows={[]} layout="side" swapped={false} onlyChanges ignoreWhitespace={false} />
+    );
+    expect(getByTestId('compare-change-position')).toHaveTextContent('0 changes');
+    expect(getAllByText('No differences found')).toHaveLength(2);
+  });
+
+  it('S1/AC-3 renders the body inside a virtualised list', () => {
+    const { container } = render(
+      <BodyDiff requestRows={[]} responseRows={rows} layout="inline" swapped={false} onlyChanges={false} ignoreWhitespace={false} />
+    );
+    expect(container.querySelector('[data-virtuoso-scroller="true"]')).not.toBeNull();
+  });
 });

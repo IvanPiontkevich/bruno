@@ -81,7 +81,8 @@ const Timeline = ({ collection, item }) => {
   const runEntries = useMemo(() => entries.filter((entry) => entry.type === 'request' && !isGrpcRequest), [entries, isGrpcRequest]);
   const compareSelection = useCompareSelection(runEntries);
   const [compared, setCompared] = useState(null);
-  const compareSecrets = useMemo(() => getCompareSecrets(collection), [collection]);
+  const compareSecretsKey = useMemo(() => JSON.stringify(getCompareSecrets(collection)), [collection]);
+  const compareSecrets = useMemo(() => JSON.parse(compareSecretsKey), [compareSecretsKey]);
 
   const openComparison = (entryA, entryB) => {
     const [older, newer] = orderByTime(entryA, entryB);

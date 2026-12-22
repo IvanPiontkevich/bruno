@@ -55,7 +55,8 @@ const buildLines = ({ blocks, layout, swapped, onlyChanges, ignoreWhitespace }) 
   blocks.forEach(({ title, rows }) => {
     const prepared = ignoreWhitespace ? ignoreWhitespaceChanges(rows) : rows;
     lines.push({ key: `${title}:title`, type: 'title', title });
-    if (!prepared.some(isChangedRow)) lines.push({ key: `${title}:none`, type: 'none' });
+    const notCompared = prepared.some((row) => row.status === 'not compared');
+    if (!notCompared && !prepared.some(isChangedRow)) lines.push({ key: `${title}:none`, type: 'none' });
     prepared
       .filter((row) => !onlyChanges || row.status !== 'same')
       .forEach((raw, index) => {

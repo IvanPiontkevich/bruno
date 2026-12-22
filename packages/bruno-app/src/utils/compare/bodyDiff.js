@@ -1,4 +1,7 @@
 import { diffLines } from 'diff';
+import { hashString } from './mask';
+
+export const DIFF_MAX_EDIT_LENGTH = 5000;
 
 const splitLines = (value) => {
   const lines = value.split('\n');
@@ -6,11 +9,18 @@ const splitLines = (value) => {
   return lines;
 };
 
+const unalignedRows = (textA, textB) => [
+  ...splitLines(textA).map((text, index) => ({ kind: 'removed', text, lineA: index + 1, lineB: null })),
+  ...splitLines(textB).map((text, index) => ({ kind: 'added', text, lineA: null, lineB: index + 1 }))
+];
+
 export const diffTextLines = (textA = '', textB = '') => {
+  const parts = diffLines(textA, textB, { maxEditLength: DIFF_MAX_EDIT_LENGTH });
+  if (!parts) return { rows: unalignedRows(textA, textB), limited: true };
   const rows = [];
   let lineA = 0;
   let lineB = 0;
-  diffLines(textA, textB).forEach((part) => {
+  parts.forEach((part) => {
     splitLines(part.value).forEach((text) => {
       if (part.added) {
         lineB++;
@@ -25,16 +35,7 @@ export const diffTextLines = (textA = '', textB = '') => {
       }
     });
   });
-  return rows;
-};
-
-const hashString = (value) => {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < value.length; i++) {
-    hash ^= value.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return hash.toString(16).padStart(8, '0');
+  return { rows, limited: false };
 };
 
 const decodedSize = (base64) => Math.floor((base64.length * 3) / 4) - (base64.match(/=*$/)?.[0].length ?? 0);

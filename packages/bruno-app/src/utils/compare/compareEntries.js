@@ -2,7 +2,8 @@ import { toRawRequest, toRawResponse } from './requestAdapter';
 import { diffJson } from './jsonDiff';
 import { compareBinary, diffTextLines, fingerprintBody } from './bodyDiff';
 import { diffLargeBody, isLargeBody } from './largeBody';
-import { maskRow, maskTextLine } from './mask';
+import { isSensitiveName } from '@usebruno/common';
+import { maskRow, maskTextLine, placeholderFor, protectText, protectTree } from './mask';
 
 const sameText = (a, b) => String(a ?? '') === String(b ?? '');
 
@@ -43,10 +44,14 @@ const pairRows = (group, listA, listB, normalizeName = (name) => name) => {
 
 const headerRows = (group, headersA, headersB) => pairRows(group, headersA, headersB, (name) => name.toLowerCase());
 
+const pairLine = (pair) => {
+  const value = isSensitiveName(pair.name) ? placeholderFor(pair.value) : pair.value.replace(/\r\n|\r|\n/g, '\\n');
+  return `${pair.name}=${value}`;
+};
+
 const bodyText = (body) => {
-  if (body.mode === 'form' || body.mode === 'multipart') {
-    return body.pairs.map((pair) => `${pair.name}=${pair.value}`).join('\n');
-  }
+  if (body.mode === 'form' || body.mode === 'multipart') return body.pairs.map(pairLine).join('\n');
+  if (body.mode === 'json') return body.valid ? JSON.stringify(protectTree(body.value), null, 2) : protectText(body.text);
   return body.text ?? '';
 };
 
@@ -87,6 +92,7 @@ const bodyRows = (group, bodyA, bodyB) => {
   if (isLargeBody(textA) || isLargeBody(textB)) {
     const large = diffLargeBody(textA, textB);
     notices.push({ kind: 'largeBody', group, limit: large.limit });
+    if (large.limited) notices.push({ kind: 'diffLimited', group });
     return { rows: textRows(group, large.rows), notices };
   }
 
@@ -106,7 +112,9 @@ const bodyRows = (group, bodyA, bodyB) => {
     return { rows: pairRows(group, bodyA.pairs, bodyB.pairs), notices };
   }
 
-  return { rows: textRows(group, diffTextLines(textA, textB)), notices };
+  const diff = diffTextLines(textA, textB);
+  if (diff.limited) notices.push({ kind: 'diffLimited', group });
+  return { rows: textRows(group, diff.rows), notices };
 };
 
 const requestRows = (rawA, rawB) => [

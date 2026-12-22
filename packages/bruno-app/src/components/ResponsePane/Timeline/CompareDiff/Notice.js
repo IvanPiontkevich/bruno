@@ -6,6 +6,8 @@ const messageFor = (notice) => {
       return `Run ${notice.side} failed before a response arrived: ${notice.message}`;
     case 'invalidJson':
       return `Run ${notice.side} body is declared as JSON but cannot be parsed: shown as a text diff.`;
+    case 'diffLimited':
+      return 'The line diff reached its edit limit: the changed lines are shown as removed and added without matching.';
     case 'deleted':
       return 'One of the selected runs is no longer available';
     default:

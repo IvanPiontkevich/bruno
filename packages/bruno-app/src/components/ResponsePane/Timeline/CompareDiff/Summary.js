@@ -1,15 +1,15 @@
-export const summaryText = (requestChanges, responseChanges) =>
-  requestChanges + responseChanges === 0
-    ? 'No differences found'
-    : `Request: ${requestChanges} changes, Response: ${responseChanges} changes`;
+export const summaryText = (requestChanges, responseChanges, notCompared = false) => {
+  if (requestChanges + responseChanges > 0) return `Request: ${requestChanges} changes, Response: ${responseChanges} changes`;
+  return notCompared ? 'Body not compared' : 'No differences found';
+};
 
-const Summary = ({ requestChanges, responseChanges, labelA, labelB, swapped, onSwap }) => {
+const Summary = ({ requestChanges, responseChanges, notCompared, labelA, labelB, swapped, onSwap }) => {
   const leftName = swapped ? 'B' : 'A';
   const rightName = swapped ? 'A' : 'B';
   return (
     <div className="compare-summary">
       <div className="compare-summary-text" data-testid="compare-summary">
-        {summaryText(requestChanges, responseChanges)}
+        {summaryText(requestChanges, responseChanges, notCompared)}
       </div>
       <div className="compare-runs">
         <span data-testid="compare-label-left">{leftName}: {swapped ? labelB : labelA}</span>

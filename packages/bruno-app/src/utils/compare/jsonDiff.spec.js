@@ -26,4 +26,10 @@ describe('diffJson', () => {
   it('S1/AC-3 quotes a key that is not an identifier in the path', () => {
     expect(diffJson({ 'x-id': 1 }, { 'x-id': 2 })[0].path).toBe('$["x-id"]');
   });
+
+  it('S1/AC-4 masks every value below a sensitive key, not only the key itself', () => {
+    expect(diffJson({ token: { value: 'a' } }, { token: { value: 'b' } })).toEqual([
+      { path: '$.token.value', key: 'value', status: 'changed', valueA: '<redacted>', valueB: '<redacted>' }
+    ]);
+  });
 });

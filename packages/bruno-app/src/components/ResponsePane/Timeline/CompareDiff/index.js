@@ -36,6 +36,7 @@ const CompareDiff = ({ entryA, entryB, secrets = NO_SECRETS, stale = false, onCl
               <Summary
                 requestChanges={result.requestChanges}
                 responseChanges={result.responseChanges}
+                notCompared={[...result.request, ...result.response].some((row) => row.status === 'not compared')}
                 labelA={formatRunLabel(entryA)}
                 labelB={formatRunLabel(entryB)}
                 swapped={swapped}

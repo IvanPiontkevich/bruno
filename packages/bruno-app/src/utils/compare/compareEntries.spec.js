@@ -1,5 +1,7 @@
 import { compareEntries } from './compareEntries';
 
+const visible = (rows) => rows.flatMap((r) => [r.valueA, r.valueB]).join('\n');
+
 const run = ({ url = 'https://x.test/api', headers = {}, data, status = 200, body, error } = {}) => ({
   type: 'request',
   requestSent: { url, method: 'POST', headers: { 'content-type': 'application/json', ...headers }, data: undefined },
@@ -85,5 +87,33 @@ describe('compareEntries', () => {
   it('S1/AC-5 reports a deleted entry as a notice with no rows', () => {
     const result = compareEntries(run({ body: '{}' }), undefined);
     expect(result).toMatchObject({ request: [], response: [], notices: [{ kind: 'deleted' }] });
+  });
+
+  it('S1/AC-4 masks a form value with & and , in a text diff against a JSON body', () => {
+    const form = run({ headers: { 'content-type': 'application/x-www-form-urlencoded' } });
+    const a = { ...form, requestSent: { ...form.requestSent, headers: { 'content-type': 'application/x-www-form-urlencoded' }, data: 'client_secret=a%26b%2Cc' } };
+    const b = { ...run(), requestSent: { ...run().requestSent, data: '{"x":1}' } };
+    const result = compareEntries(a, b);
+    const shown = visible(result.request);
+    expect(shown).not.toContain('a%26b');
+    expect(shown).not.toContain('a&b');
+    expect(shown).toContain('client_secret=<redacted>');
+  });
+
+  it('S1/AC-4 masks a multiline multipart password in a text diff against a JSON body', () => {
+    const data = `--XX\r\nContent-Disposition: form-data; name="password"\r\n\r\nline1\nline2\r\n--XX--`;
+    const a = { ...run(), requestSent: { url: 'https://x.test/api', method: 'POST', headers: { 'content-type': 'multipart/form-data; boundary=XX' }, data } };
+    const b = { ...run(), requestSent: { ...run().requestSent, data: '{"x":1}' } };
+    const shown = visible(compareEntries(a, b).request);
+    expect(shown).not.toContain('line1');
+    expect(shown).not.toContain('line2');
+    expect(shown).toContain('password=<redacted>');
+  });
+
+  it('S1/AC-4 masks an array under a sensitive key in invalid JSON and still reports the change', () => {
+    const result = compareEntries(run({ body: '{"token": ["x"]' }), run({ body: '{"token": ["y"]' }));
+    const shown = visible(result.response);
+    expect(shown).not.toMatch(/x"|y"/);
+    expect(result.response.some((r) => r.kind === 'text' && r.status !== 'same')).toBe(true);
   });
 });

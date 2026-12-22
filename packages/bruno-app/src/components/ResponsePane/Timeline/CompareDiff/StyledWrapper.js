@@ -44,6 +44,18 @@ const StyledWrapper = styled.div`
     word-break: break-all;
   }
 
+  .compare-row[data-status='changed']:not([data-metric]) {
+    background: ${(props) => props.theme.status?.warning?.background ?? 'rgba(239, 108, 0, 0.15)'};
+  }
+
+  .compare-row[data-status='added']:not([data-metric]) {
+    background: ${(props) => props.theme.status?.success?.background ?? 'rgba(46, 125, 50, 0.15)'};
+  }
+
+  .compare-row[data-status='removed']:not([data-metric]) {
+    background: ${(props) => props.theme.status?.danger?.background ?? 'rgba(198, 40, 40, 0.15)'};
+  }
+
   .compare-row-status,
   .compare-row-delta {
     color: ${(props) => props.theme.colors?.text?.muted ?? props.theme.text};

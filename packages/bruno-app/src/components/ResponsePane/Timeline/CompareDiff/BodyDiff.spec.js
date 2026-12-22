@@ -71,13 +71,14 @@ describe('Compare BodyDiff', () => {
     expect(getByText('Request body')).toBeInTheDocument();
   });
 
-  it('S1/AC-3 does not count a redacted body as a change', () => {
+  it('S1/AC-4 shows a not compared body instead of No differences found', () => {
     const redacted = [{ group: 'body', name: 'body', status: 'not compared', valueA: '<request body redacted>', valueB: '<request body redacted>' }];
     const { getByTestId, getAllByText } = render(
       <BodyDiff requestRows={redacted} responseRows={[]} layout="side" swapped={false} onlyChanges ignoreWhitespace={false} />
     );
     expect(getByTestId('compare-change-position')).toHaveTextContent('0 changes');
-    expect(getAllByText('No differences found')).toHaveLength(2);
+    expect(getAllByText(/<request body redacted>/)).toHaveLength(2);
+    expect(getAllByText('No differences found')).toHaveLength(1);
   });
 
   it('S1/AC-3 renders the body inside a virtualised list', () => {

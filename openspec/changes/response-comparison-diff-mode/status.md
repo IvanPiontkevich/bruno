@@ -1,14 +1,23 @@
-Status: updated
-Step: Update
+Status: ready
+Step: Validate
 Schema: spec-driven
 Pass: 1
 Round: 2
 Validation: passed
-Open questions: confirm the 4-character value-match threshold (design.md Open Questions; default taken, does not block)
+Findings: 0 blocking, 2 minor
 
-## Changed
-- proposal.md: Impact adds packages/bruno-app/README.md (A1); Traceability lists all covering tasks (A2); Documentation changed to none, task 5.1 dropped (item 7); Ctrl/Cmd+D not in this release (item 9); repeated query keys, EC-2, BR-4, raw-value status, body keys, value rule, 5 MB truncated text diff, packaged-build check left to the test flow (items 3-6, 8); Clarifications extended.
-- design.md: masking names resolved via getEnvironmentVariables and getGlobalEnvironmentVariables, global secrets included, value rule for empty and under-4-character values (blocking AC-4, design item); status on raw values, rows rendered by RequestSection and ResponseSection, VisualDiff components unchanged (blocking AC-4); query pairs ordered; 5 MB truncated text diff; body key masking.
-- specs/request-history-compare/spec.md: scenarios for EC-2, BR-4, repeated query parameters, access_token body key, empty or short secret value; 5 MB truncated text diff; no Ctrl/Cmd+D shortcut; long requirements split for validation.
-- tasks.md: 1.3 (value rule), 2.3 (EC-2), 2.5 (raw ordered pairs, no masking), 2.6 (display masking, names from both environment helpers, value rule), 2.7 (raw status first, text truncation), 2.8 (unchanged text; packaged-build check recorded under Left to the test flow), 4.2 (rows rendered by the section, different Authorization values changed and masked, test), 4.4 (access_token masked display); 5.1 deleted.
-- implementation.md: none (no implementation folder yet).
+## Findings
+- A1 [MINOR] tasks.md 2.4 / proposal.md Impact: task 2.4 records the licence line in packages/bruno-app/README.md, which does not exist (no README in packages/bruno-app). Fix: say "create" in task 2.4 and in the Impact line, or name an existing file.
+- A2 [MINOR] tasks.md 4.4 and 2.7: each bundles several behaviours for one Apply pass (4.4: body rows, change navigation, side-by-side and inline, Show only changes, Ignore whitespace, masked JSON keys; 2.7: failed run, invalid JSON, deleted entry, 5 MB truncation). Fix: split into two tasks each, at the next Update Change.
+
+## Checks
+- openspec validate --strict: passed (CLI 2.4.2 at /workdir/tools/openspec). openspec status: proposal, specs, design, tasks done; applyRequires tasks done.
+- Every BA acceptance criterion (S1/AC-1 to S1/AC-6) has a requirement, a scenario with its AC ref, and a task in Traceability.
+- Reviewer comments of round 2 (blocking AC-4 and items 3-9) addressed in design.md, tasks.md and the spec; no task is ticked.
+- No capability called new that exists under openspec/specs/ (empty); no other active change adds the capability.
+- Exploration Documentation Impact (packages/bruno-docs) has a reason in proposal Impact; BA task questions settled in Clarifications.
+- design.md names getEnvironmentVariables, getGlobalEnvironmentVariables, getEnvironmentVariablesMasked and getGlobalEnvironmentVariablesMasked; all four exist in packages/bruno-app/src/utils/collections/index.js.
+
+## Notes
+- Confirm the 4-character value-match threshold (design.md Open Questions; default taken, does not block).
+- Spec requirement "JSON structural comparison" names JSON response bodies only; the request body JSON case (FR-3) is not stated. Consider at the next Update.

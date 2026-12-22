@@ -7,6 +7,10 @@ import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import Timeline from '../index';
 
+jest.mock('utils/compare/createDiffWorker', () => ({
+  createDiffWorker: () => ({ postMessage: () => {}, terminate: () => {} })
+}));
+
 jest.mock('components/ResponsePane/QueryResult/QueryResultPreview', () => () => null);
 jest.mock('providers/ReduxStore', () => ({
   __esModule: true,

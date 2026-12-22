@@ -11,6 +11,7 @@ import { FILTER_CHIPS } from './entryMeta';
 import { useCompareSelection } from './useCompareSelection';
 import CompareRuns from './CompareRuns/index';
 import CompareDiff from './CompareDiff/index';
+import { getCompareSecrets } from 'utils/compare/secretsForCompare';
 
 const toCompareEntry = (entry) => ({
   ...entry,
@@ -78,6 +79,7 @@ const Timeline = ({ collection, item }) => {
   const runEntries = useMemo(() => entries.filter((entry) => entry.type === 'request' && !isGrpcRequest), [entries, isGrpcRequest]);
   const compareSelection = useCompareSelection(runEntries);
   const [compared, setCompared] = useState(null);
+  const compareSecrets = useMemo(() => getCompareSecrets(collection), [collection]);
 
   const openComparison = (entryA, entryB) => setCompared([toCompareEntry(entryA), toCompareEntry(entryB)]);
   const openSelected = () => {
@@ -211,7 +213,7 @@ const Timeline = ({ collection, item }) => {
       </div>
 
       {compared && (
-        <CompareDiff entryA={compared[0]} entryB={compared[1]} onClose={() => setCompared(null)} />
+        <CompareDiff entryA={compared[0]} entryB={compared[1]} secrets={compareSecrets} onClose={() => setCompared(null)} />
       )}
     </StyledWrapper>
   );

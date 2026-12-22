@@ -3,6 +3,10 @@ import '@testing-library/jest-dom';
 import { render, fireEvent } from '@testing-library/react';
 import CompareDiff from './index';
 
+jest.mock('utils/compare/createDiffWorker', () => ({
+  createDiffWorker: () => ({ postMessage: () => {}, terminate: () => {} })
+}));
+
 const theme = {
   text: '#343434',
   textLink: '#546de5',
@@ -45,5 +49,22 @@ describe('Compare CompareDiff modal', () => {
     fireEvent.click(getByTestId('compare-swap'));
     expect(getByTestId('compare-label-left').textContent).not.toBe(left);
     expect(getByTestId('compare-label-left').textContent.startsWith('B:')).toBe(true);
+  });
+
+  it('S1/AC-4 masks a secret value in a body', () => {
+    const { container } = render(
+      <ThemeProvider theme={theme}><CompareDiff entryA={run(1, '{"a":"s3cret"}')} entryB={run(2, '{"a":"other"}')} secrets={['s3cret']} onClose={() => {}} /></ThemeProvider>
+    );
+    expect(container.textContent).not.toContain('s3cret');
+  });
+
+  it('S1/AC-6 shows a progress indicator until the comparison is done', () => {
+    global.Worker = function Worker() {};
+    const { getByTestId, queryByTestId } = render(
+      <ThemeProvider theme={theme}><CompareDiff entryA={run(1, 'x')} entryB={run(2, 'y')} onClose={() => {}} /></ThemeProvider>
+    );
+    expect(getByTestId('compare-progress')).toBeInTheDocument();
+    expect(queryByTestId('compare-summary')).toBeNull();
+    delete global.Worker;
   });
 });

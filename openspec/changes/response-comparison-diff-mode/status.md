@@ -1,13 +1,21 @@
-Status: updated
-Step: Update
+Status: ready
+Step: Validate
 Schema: spec-driven
 Pass: 1
 Round: 3
-Validation: passed (CLI 2.4.2 at /workdir/tools/openspec, openspec validate --strict)
+Validation: passed (CLI 2.4.2 at /workdir/tools/openspec, openspec validate --strict; openspec status: all four artifacts done, applyRequires tasks)
+Findings: 0 blocking, 2 minor
 
-## Changed
-- specs/request-history-compare/spec.md: JSON structural comparison covers request bodies too (FR-3); the request requirement states that the URL row excludes the query string so a changed query parameter counts once, with a scenario; the body key masking requirement covers form bodies (urlencoded, multipart) and text diffs of JSON (above 5 MB, invalid JSON, EC-2), with five AC-4 scenarios. Reviewer request, round 3.
-- proposal.md: What Changes, Impact and Test Scope name the same masking shapes and the counting rule; task 2.4 creates packages/bruno-app/README.md (validation finding A1); Clarifications records the four answers; Traceability adds task 2.5 to AC-4 and moves AC-6 to tasks 2.8, 2.9. Reviewer request, round 3.
-- design.md: body key masking per shape (JSON path, form field name, text-diff lines); URL row compares without query string. Reviewer request, round 3.
-- tasks.md: 2.2 covers request bodies; 2.4 creates the README (A1); 2.5 produces form pairs; 2.6 masks all body shapes; 2.7 split: keeps failed-run, deleted-entry and invalid-JSON handling; new 2.9 holds the 5 MB truncation (A2, reviewer split); 4.2 counts the query once; 4.4 split: body rows, display modes and masked display; new 4.7 holds change navigation (A2). All new and changed tasks are unticked.
-- status.md: this file.
+## Findings
+- [MINOR] A1 tasks.md 2.6 bundles four body shapes (JSON, urlencoded, multipart, text diff of JSON) and four secret sources in one Apply pass; split it the way 2.7 and 4.4 were split, if the next Update Change touches it.
+- [MINOR] A2 proposal.md "## Traceability" omits covering tasks: S1/AC-3 lacks 4.7 and S1/AC-6 lacks 4.5 (both tasks name these ACs in their "covers:" text).
+
+## Checked
+- Acceptance criteria S1/AC-1 to S1/AC-6 each have requirements, scenarios named with their AC ref, and tasks; no bare analyst ids are used.
+- Reviewer request of round 3 is applied: JSON request bodies structural (FR-3), query counting, AC-4 masking in form bodies and text diffs with scenarios, tasks 2.4 (creates packages/bruno-app/README.md), 2.7/2.9 and 4.4/4.7 split.
+- One new capability, no folder under openspec/specs/ (empty) and no other active change with that name; no MODIFIED, REMOVED or RENAMED requirements.
+- No task writes end-to-end, UI automation, performance or benchmark tests; the performance and browser scenarios are listed under "Left to the test flow".
+- All tasks unticked; one track (main); no dependency added.
+
+## Notes
+- The value-match threshold of 4 characters is still an open default (design.md Open Questions, Blocks: no).

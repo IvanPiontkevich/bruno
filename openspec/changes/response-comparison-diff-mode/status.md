@@ -1,23 +1,13 @@
-Status: ready
-Step: Validate
+Status: updated
+Step: Update
 Schema: spec-driven
 Pass: 1
-Round: 2
-Validation: passed
-Findings: 0 blocking, 2 minor
+Round: 3
+Validation: passed (CLI 2.4.2 at /workdir/tools/openspec, openspec validate --strict)
 
-## Findings
-- A1 [MINOR] tasks.md 2.4 / proposal.md Impact: task 2.4 records the licence line in packages/bruno-app/README.md, which does not exist (no README in packages/bruno-app). Fix: say "create" in task 2.4 and in the Impact line, or name an existing file.
-- A2 [MINOR] tasks.md 4.4 and 2.7: each bundles several behaviours for one Apply pass (4.4: body rows, change navigation, side-by-side and inline, Show only changes, Ignore whitespace, masked JSON keys; 2.7: failed run, invalid JSON, deleted entry, 5 MB truncation). Fix: split into two tasks each, at the next Update Change.
-
-## Checks
-- openspec validate --strict: passed (CLI 2.4.2 at /workdir/tools/openspec). openspec status: proposal, specs, design, tasks done; applyRequires tasks done.
-- Every BA acceptance criterion (S1/AC-1 to S1/AC-6) has a requirement, a scenario with its AC ref, and a task in Traceability.
-- Reviewer comments of round 2 (blocking AC-4 and items 3-9) addressed in design.md, tasks.md and the spec; no task is ticked.
-- No capability called new that exists under openspec/specs/ (empty); no other active change adds the capability.
-- Exploration Documentation Impact (packages/bruno-docs) has a reason in proposal Impact; BA task questions settled in Clarifications.
-- design.md names getEnvironmentVariables, getGlobalEnvironmentVariables, getEnvironmentVariablesMasked and getGlobalEnvironmentVariablesMasked; all four exist in packages/bruno-app/src/utils/collections/index.js.
-
-## Notes
-- Confirm the 4-character value-match threshold (design.md Open Questions; default taken, does not block).
-- Spec requirement "JSON structural comparison" names JSON response bodies only; the request body JSON case (FR-3) is not stated. Consider at the next Update.
+## Changed
+- specs/request-history-compare/spec.md: JSON structural comparison covers request bodies too (FR-3); the request requirement states that the URL row excludes the query string so a changed query parameter counts once, with a scenario; the body key masking requirement covers form bodies (urlencoded, multipart) and text diffs of JSON (above 5 MB, invalid JSON, EC-2), with five AC-4 scenarios. Reviewer request, round 3.
+- proposal.md: What Changes, Impact and Test Scope name the same masking shapes and the counting rule; task 2.4 creates packages/bruno-app/README.md (validation finding A1); Clarifications records the four answers; Traceability adds task 2.5 to AC-4 and moves AC-6 to tasks 2.8, 2.9. Reviewer request, round 3.
+- design.md: body key masking per shape (JSON path, form field name, text-diff lines); URL row compares without query string. Reviewer request, round 3.
+- tasks.md: 2.2 covers request bodies; 2.4 creates the README (A1); 2.5 produces form pairs; 2.6 masks all body shapes; 2.7 split: keeps failed-run, deleted-entry and invalid-JSON handling; new 2.9 holds the 5 MB truncation (A2, reviewer split); 4.2 counts the query once; 4.4 split: body rows, display modes and masked display; new 4.7 holds change navigation (A2). All new and changed tasks are unticked.
+- status.md: this file.

@@ -31,7 +31,7 @@ The Diff view SHALL show the body side-by-side or inline, with "Show only change
 - **THEN** the two sides exchange their positions and the summary counts stay the same
 
 ### Requirement: request and response differences in the Diff view
-The Diff view SHALL open as a modal with a summary of changes per section, or "No differences found". The Request section SHALL show differences in method, URL, query parameters, headers and body; the Response section in status code, headers, body, response time and size. Header names match case-insensitively and values case-sensitively. Query parameters are compared as an ordered list, so a repeated key is compared occurrence by occurrence.
+The Diff view SHALL open as a modal with a summary of changes per section, or "No differences found". The Request section SHALL show differences in method, URL, query parameters, headers and body; the Response section in status code, headers, body, response time and size. Query parameters are compared as an ordered list. The URL row compares the URL without its query string, so each change is counted once.
 
 #### Scenario: S1/AC-2 changed query parameter and JSON field are highlighted
 - **GIVEN** two runs of the same request, where one query parameter and one JSON response field value differ
@@ -46,6 +46,11 @@ The Diff view SHALL open as a modal with a summary of changes per section, or "N
 - **WHEN** the two runs have no differences in any section
 - **THEN** the summary shows "No differences found" and both runs can still be inspected
 
+#### Scenario: S1/AC-2 changed query parameter is counted once
+- **GIVEN** two runs of the same URL where only one query parameter value differs
+- **WHEN** the user opens the Diff view
+- **THEN** the Request section counts one change, in the query parameters, and the URL row is not marked as changed
+
 #### Scenario: BR-4 header names match case-insensitively, values do not
 - **GIVEN** two runs whose headers differ only in the case of a name (`Content-Type` and `content-type`) or only in the case of a value
 - **WHEN** the user compares them
@@ -57,7 +62,7 @@ The Diff view SHALL open as a modal with a summary of changes per section, or "N
 - **THEN** the two occurrences of `tag` are compared in order and each changed occurrence is highlighted
 
 ### Requirement: JSON structural comparison
-JSON response bodies of up to 5 MB SHALL be compared structurally. Object key order SHALL be ignored, and array element order SHALL be significant. Each change SHALL be reported with its JSON path, such as `$.data.items[2].price`. XML, HTML and plain text bodies SHALL be compared with a line-based text diff, and binary or unsupported content SHALL show only "identical" or "differs" with its size and hash.
+JSON request bodies and JSON response bodies of up to 5 MB SHALL both be compared structurally (FR-3). Object key order SHALL be ignored, and array element order SHALL be significant. Each change SHALL be reported with its JSON path, such as `$.data.items[2].price`. XML, HTML and plain text bodies SHALL be compared with a line-based text diff, and binary or unsupported content SHALL show only "identical" or "differs" with its size and hash.
 
 #### Scenario: S1/AC-3 key order does not cause a difference
 - **GIVEN** two runs whose JSON responses hold the same data with a different key order
@@ -68,6 +73,11 @@ JSON response bodies of up to 5 MB SHALL be compared structurally. Object key or
 - **GIVEN** two runs whose JSON arrays hold the same elements in a different order
 - **WHEN** the user compares them
 - **THEN** each moved element is reported with its array path
+
+#### Scenario: S1/AC-3 JSON request body is compared structurally
+- **GIVEN** two runs whose JSON request bodies differ only in key order and in one nested value
+- **WHEN** the user compares them
+- **THEN** the key order is not reported, and the nested value is reported with its JSON path in the Request section
 
 #### Scenario: Body types that are not JSON
 - **WHEN** a body is XML, HTML or plain text, or is binary
@@ -87,7 +97,7 @@ Sensitive values SHALL be masked before any value is rendered in the Diff view. 
 - **THEN** the Authorization header is marked as changed, and neither value is shown
 
 ### Requirement: secret values and body keys masked in the diff
-Keys of JSON bodies that match the sensitive name rules, such as `access_token`, SHALL be masked wherever their values appear in a body. The value of an enabled secret environment variable, global or collection, SHALL be masked wherever it occurs in the diff. An empty value, or a secret value shorter than 4 characters after trimming, SHALL NOT be value-masked, because it would match too much; name rules still apply to it.
+Body keys that match the sensitive name rules SHALL be masked in JSON, form and text-diff bodies, wherever their values appear. The value of an enabled secret environment variable, global or collection, SHALL be masked wherever it occurs in the diff. An empty value, or a secret shorter than 4 characters after trimming, SHALL NOT be value-masked; name rules still apply.
 
 #### Scenario: S1/AC-4 sensitive JSON key in a body is masked
 - **GIVEN** two runs whose JSON responses hold different `access_token` values
@@ -108,6 +118,31 @@ Keys of JSON bodies that match the sensitive name rules, such as `access_token`,
 - **GIVEN** an enabled secret variable whose value is empty or has fewer than 4 characters
 - **WHEN** the Diff view renders a body that contains that text
 - **THEN** the text is not masked by value, and the name rules still apply
+
+#### Scenario: S1/AC-4 password in a form-urlencoded body is masked
+- **GIVEN** two runs whose form-urlencoded request bodies hold different `password` values
+- **WHEN** the user compares them
+- **THEN** the `password` field is marked as changed by name, and neither value is shown
+
+#### Scenario: S1/AC-4 client_secret in a multipart body is masked
+- **GIVEN** a multipart/form-data request body with a `client_secret` part
+- **WHEN** the Diff view renders the body
+- **THEN** the part's value is shown masked, and its change status is still computed on the raw values
+
+#### Scenario: S1/AC-4 access_token in a JSON body above 5 MB is masked in the text diff
+- **GIVEN** two JSON response bodies above 5 MB that hold different `access_token` values
+- **WHEN** the user compares them
+- **THEN** the truncated line-based text diff shows the `access_token` lines masked, and neither token value is shown
+
+#### Scenario: S1/AC-4 access_token in invalid JSON is masked in the text fallback
+- **GIVEN** a body declared as JSON that cannot be parsed and holds an `access_token` value
+- **WHEN** the body falls back to a text diff
+- **THEN** the `access_token` value is shown masked in that text diff
+
+#### Scenario: S1/AC-4 access_token in JSON against HTML (EC-2) is masked in the text diff
+- **GIVEN** run A returns a JSON body with an `access_token` value and run B returns an HTML body
+- **WHEN** the user compares them
+- **THEN** the text diff shows the `access_token` value masked on both sides, and the Content-Type change is highlighted
 
 ### Requirement: failed and empty runs in the diff
 When one of the two runs failed before a response arrived (timeout, network error, cancelled), the request diff SHALL be shown normally, and the Response section SHALL show the error details of the failed run next to the response of the other run. A run without a request key SHALL remain selectable through its item and timestamp.

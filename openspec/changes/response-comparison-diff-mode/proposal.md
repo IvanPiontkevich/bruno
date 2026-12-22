@@ -40,7 +40,8 @@ None. No main spec exists yet in this project, so the request History is read an
 - Q: Where does the Diff view open, and what happens on a third selection? A: In a modal; a third selection is blocked with a notice. Source: reviewer (exploration Question 3, answer as written: modal, third selection blocked)
 - Q: Is array order significant? A: Yes, by default; no "ignore array order" toggle in this release. Source: BA task (BR-3, Out of Scope)
 - Q: Which values are masked, given that History does not mask headers today? A: Authorization, Cookie, Set-Cookie, API key and secret variable values in headers and bodies, plus URL and query parameters. Source: reviewer (exploration Question 4, answer A). Code: packages/bruno-app/src/components/ResponsePane/Timeline/TimelineItem/Common/Headers/index.js renders headers unmasked, so the masking is added by this change, which contradicts the premise of S1/AC-4 that masking already exists in History. Source: code
-- Q: Which diff library? A: `diff` 5.2.2, already a dependency of bruno-app; licence check is an Apply task. Source: BA task (Q4 settled by the exploration)
+- Q: Which diff library? A: `diff` 5.2.2, already a dependency of bruno-app; licence check is an Apply task, recorded in packages/bruno-app/README.md. Source: BA task (Q4 settled by the exploration)
+- Q: Are display controls, run labels and the A/B swap required? A: Yes, as BA FR-6, FR-7 and BR-2; they are not acceptance criteria, so their requirement and scenarios carry no AC ref and tasks 4.1 and 4.4 name them as BA references. Source: BA task (validation finding A3)
 
 ## Traceability
 - S1/AC-1: request-history-compare / Requirement: selection and Compare Runs enablement; tasks 2.1, 3.1, 3.3, 3.4, 4.6
@@ -62,5 +63,6 @@ In this flow:
 Left to the test flow:
 - S1/AC-6: performance - the 5 MB render within 3 seconds, the progress indicator, and UI responsiveness in a real browser (unit and jsdom tests cannot measure rendering time).
 - NFR: 1 MB render below 1 s (p95), 50 FPS scrolling of 10 000 lines - performance.
+- NFR: the Timeline stays responsive with 1 000+ history entries while selecting runs - performance (timing needs a running application).
 - S1/AC-1 and S1/AC-2 in a real browser: the Compare Runs flow from selection to the Diff view - end-to-end (the unit and integration tests above prove the logic and the rendering).
 - Existing end-to-end suites affected by the Timeline changes, to run again: `tests/request/timeline/` (timeline-scoped-request-attribution, timeline-runrequest-network-error, timeline-runrequest-skip, timeline-nested-runrequest, timeline-scripted-requests, timeline-url-update), `tests/response/timeline-headers/timeline-headers.spec.ts`, and `tests/response/response-time.spec.ts`.

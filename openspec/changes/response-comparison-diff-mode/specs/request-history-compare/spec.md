@@ -11,9 +11,24 @@ The request History SHALL let the user select HTTP runs with checkboxes or Ctrl/
 - **WHEN** the user has one run selected, or tries to select a third run
 - **THEN** the Compare Runs action is disabled with the tooltip "Select exactly two runs to compare", and a third selection is blocked with a notice
 
+#### Scenario: S1/AC-1 two runs of different requests are blocked
+- **WHEN** the user selects two runs that belong to different requests or endpoints
+- **THEN** the Compare Runs action stays disabled and a notice says that only runs of the same request can be compared
+
 #### Scenario: S1/AC-1 Compare with opens a diff for a chosen run
 - **WHEN** the user chooses Compare with... on a run and picks another run of the same request
 - **THEN** the Diff view opens directly for those two runs
+
+### Requirement: display controls, A/B labels and swap
+The Diff view SHALL show the body in side-by-side or inline mode, SHALL offer "Show only changes" and "Ignore whitespace", and SHALL offer Next and Previous change navigation with keyboard shortcuts. The two runs SHALL be labelled A (older) and B (newer) by default, and an A/B swap SHALL exchange the two sides. These controls are BA functional requirements FR-6, FR-7 and BR-2; they are not acceptance criteria.
+
+#### Scenario: display mode and filters
+- **WHEN** the user switches between side-by-side and inline, or turns on "Show only changes"
+- **THEN** the body diff shows the chosen layout with only the changed rows when the filter is on
+
+#### Scenario: A/B swap
+- **WHEN** the user swaps A and B
+- **THEN** the two sides exchange their positions and the summary counts stay the same
 
 ### Requirement: request and response differences in the Diff view
 The Diff view SHALL open as a modal with a summary header giving the number of changes per section, or "No differences found". The Request section SHALL show differences in method, URL, query parameters, headers and body. The Response section SHALL show differences in status code, headers and body, and in response time and size.

@@ -1,0 +1,60 @@
+import { compareEntries } from './compareEntries';
+
+const run = ({ url = 'https://x.test/api', headers = {}, data, status = 200, body, error } = {}) => ({
+  type: 'request',
+  requestSent: { url, method: 'POST', headers: { 'content-type': 'application/json', ...headers }, data: undefined },
+  response: { status, statusText: 'OK', headers: { 'content-type': 'application/json' }, data: body ?? data, duration: 12, size: 10, error }
+});
+
+describe('compareEntries', () => {
+  it('S1/AC-5 reports a failed run with its error and a notice for that side', () => {
+    const result = compareEntries(run({ body: '{"ok":true}' }), run({ body: undefined, error: { message: 'timeout' } }));
+    expect(result.response.find((r) => r.name === 'error')).toMatchObject({ valueA: '', valueB: 'timeout', status: 'changed' });
+    expect(result.notices).toContainEqual(expect.objectContaining({ kind: 'failedRun', side: 'B' }));
+  });
+
+  it('S1/AC-5 falls back to a text diff with a non-blocking notice when a JSON body is invalid', () => {
+    const result = compareEntries(run({ body: '{"a": 1}' }), run({ body: '{bad' }));
+    expect(result.notices).toContainEqual(expect.objectContaining({ kind: 'invalidJson', side: 'B' }));
+    expect(result.response.some((r) => r.kind === 'text' && r.status === 'removed')).toBe(true);
+  });
+
+  it('S1/AC-5 diffs JSON bodies structurally with JSON paths and counts changes per side', () => {
+    const result = compareEntries(run({ body: '{"items":[{"p":1}]}' }), run({ body: '{"items":[{"p":2}]}' }));
+    expect(result.response.find((r) => r.name === '$.items[0].p')).toMatchObject({ valueA: '1', valueB: '2', status: 'changed' });
+    expect(result.requestChanges).toBe(0);
+    expect(result.responseChanges).toBe(1);
+  });
+
+  it('S1/AC-5 reports a removed request header and a changed URL query value', () => {
+    const a = run({ url: 'https://x.test/api?page=1', headers: { 'X-Trace': 'a' } });
+    const b = run({ url: 'https://x.test/api?page=2' });
+    const result = compareEntries(a, b);
+    expect(result.request.find((r) => r.name === 'page')).toMatchObject({ valueA: '1', valueB: '2', status: 'changed' });
+    expect(result.request.find((r) => r.name === 'X-Trace')).toMatchObject({ status: 'removed' });
+  });
+
+  it('S1/AC-5 masks a sensitive header value in the display rows', () => {
+    const a = run({ headers: { Authorization: 'Bearer one' } });
+    const b = run({ headers: { Authorization: 'Bearer two' } });
+    const row = compareEntries(a, b).request.find((r) => r.name === 'Authorization');
+    expect(row).toMatchObject({ valueA: '<redacted>', valueB: '<redacted>', status: 'changed' });
+  });
+
+  it('S1/AC-6 truncates a body over 5 MB to a text diff with a notice naming the limit', () => {
+    const big = `${'x'.repeat(5 * 1024 * 1024 + 10)}`;
+    const result = compareEntries(run({ body: big }), run({ body: `${big}y` }));
+    expect(result.notices).toContainEqual(expect.objectContaining({ kind: 'largeBody', limit: 5 * 1024 * 1024 }));
+    const bodyRows = result.response.filter((r) => r.group === 'responseBody');
+    expect(bodyRows.length).toBeGreaterThan(0);
+    expect(bodyRows.every((r) => r.kind === 'text')).toBe(true);
+  });
+
+  it('S1/AC-5 reports file bodies as not compared', () => {
+    const result = compareEntries(
+      { ...run(), response: { status: 200, headers: { 'content-type': 'image/png' }, data: 'PNG-A' } },
+      { ...run(), response: { status: 200, headers: { 'content-type': 'image/png' }, data: 'PNG-B' } }
+    );
+    expect(result.response.find((r) => r.name === 'file').status).toBe('not compared');
+  });
+});

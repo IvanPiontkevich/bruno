@@ -58,3 +58,4 @@ export type {
 
 export * as utils from './utils';
 export * from './constants';
+export * from './redaction';

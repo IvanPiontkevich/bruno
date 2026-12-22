@@ -43,12 +43,12 @@ None. No main spec exists yet in this project, so the request History is read an
 - Q: Which diff library? A: `diff` 5.2.2, already a dependency of bruno-app; licence check is an Apply task. Source: BA task (Q4 settled by the exploration)
 
 ## Traceability
-- S1/AC-1: request-history-compare / Requirement: selection and Compare Runs enablement
-- S1/AC-2: request-history-compare / Requirement: request and response differences in the Diff view
-- S1/AC-3: request-history-compare / Requirement: JSON structural comparison
-- S1/AC-4: request-history-compare / Requirement: sensitive values masked in the diff
-- S1/AC-5: request-history-compare / Requirement: failed and empty runs in the diff
-- S1/AC-6: request-history-compare / Requirement: large payloads in the diff
+- S1/AC-1: request-history-compare / Requirement: selection and Compare Runs enablement; tasks 2.1, 3.1, 3.3, 3.4, 4.6
+- S1/AC-2: request-history-compare / Requirement: request and response differences in the Diff view; tasks 2.2, 2.3, 2.5, 4.1, 4.2, 4.3, 4.6
+- S1/AC-3: request-history-compare / Requirement: JSON structural comparison; tasks 2.2, 2.3, 4.4
+- S1/AC-4: request-history-compare / Requirement: sensitive values masked in the diff; tasks 1.1, 1.2, 1.3, 1.5, 2.6, 4.2
+- S1/AC-5: request-history-compare / Requirement: failed and empty runs in the diff; tasks 2.7, 4.3, 4.5
+- S1/AC-6: request-history-compare / Requirement: large payloads in the diff; tasks 2.7, 2.8, 4.5
 
 ## Test Scope
 In this flow: 

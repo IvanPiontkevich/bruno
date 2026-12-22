@@ -1,0 +1,112 @@
+## ADDED Requirements
+
+### Requirement: selection and Compare Runs enablement
+The request History SHALL let the user select HTTP runs with checkboxes or Ctrl/Cmd+click, and SHALL show the selected state of each run. The Compare Runs action SHALL be enabled only when exactly two HTTP runs are selected, in the Timeline toolbar and in the row context menu. In every other case it SHALL be disabled with the tooltip "Select exactly two runs to compare". A third selection SHALL be blocked with a notice.
+
+#### Scenario: S1/AC-1 Compare Runs is enabled for exactly two runs
+- **WHEN** the user has two HTTP runs of the same request selected
+- **THEN** the Compare Runs action is enabled in the toolbar and in the row context menu
+
+#### Scenario: S1/AC-1 Compare Runs is disabled for one or three selections
+- **WHEN** the user has one run selected, or tries to select a third run
+- **THEN** the Compare Runs action is disabled with the tooltip "Select exactly two runs to compare", and a third selection is blocked with a notice
+
+#### Scenario: S1/AC-1 Compare with opens a diff for a chosen run
+- **WHEN** the user chooses Compare with... on a run and picks another run of the same request
+- **THEN** the Diff view opens directly for those two runs
+
+### Requirement: request and response differences in the Diff view
+The Diff view SHALL open as a modal with a summary header giving the number of changes per section, or "No differences found". The Request section SHALL show differences in method, URL, query parameters, headers and body. The Response section SHALL show differences in status code, headers and body, and in response time and size.
+
+#### Scenario: S1/AC-2 changed query parameter and JSON field are highlighted
+- **GIVEN** two runs of the same request, where one query parameter and one JSON response field value differ
+- **WHEN** the user opens the Diff view
+- **THEN** the changed query parameter is highlighted in the Request section, the changed JSON field is highlighted with its path in the Response section, and the summary shows the correct number of changes
+
+#### Scenario: S1/AC-2 metadata delta is shown
+- **WHEN** the two runs have different response times or sizes
+- **THEN** the Response section shows both values and the delta between them
+
+#### Scenario: S1/AC-2 identical runs show no differences
+- **WHEN** the two runs have no differences in any section
+- **THEN** the summary shows "No differences found" and both runs can still be inspected
+
+### Requirement: JSON structural comparison
+JSON response bodies SHALL be compared structurally. Object key order SHALL be ignored, and array element order SHALL be significant. Each change SHALL be reported with its JSON path, such as `$.data.items[2].price`. XML, HTML and plain text bodies SHALL be compared with a line-based text diff, and binary or unsupported content SHALL show only "identical" or "differs" with its size and hash.
+
+#### Scenario: S1/AC-3 key order does not cause a difference
+- **GIVEN** two runs whose JSON responses hold the same data with a different key order
+- **WHEN** the user compares them
+- **THEN** the Response body shows "No differences found"
+
+#### Scenario: S1/AC-3 array order is significant
+- **GIVEN** two runs whose JSON arrays hold the same elements in a different order
+- **WHEN** the user compares them
+- **THEN** each moved element is reported with its array path
+
+#### Scenario: Body types that are not JSON
+- **WHEN** a body is XML, HTML or plain text, or is binary
+- **THEN** text bodies show a line-based diff, and binary bodies show "identical" or "differs" with size and hash and no content diff
+
+### Requirement: sensitive values masked in the diff
+Sensitive values SHALL be masked before any value is rendered in the Diff view. A masked value that differs between the two runs SHALL be marked as changed without revealing either value. The name rules SHALL be the same rules the AI context uses, shared from the browser-safe package.
+
+#### Scenario: S1/AC-4 Authorization header change is marked without values
+- **GIVEN** two runs with different Authorization header values
+- **WHEN** the user compares them
+- **THEN** the Authorization header is marked as changed, and neither value is shown
+
+#### Scenario: S1/AC-4 secret variable value is masked in a body
+- **GIVEN** a run whose response body contains the current value of an enabled secret environment variable
+- **WHEN** the Diff view renders the body
+- **THEN** that value is shown masked
+
+#### Scenario: S1/AC-4 sensitive query parameter is masked in the URL
+- **GIVEN** a run whose URL holds a sensitive query parameter such as `api_key`
+- **WHEN** the Diff view renders the URL and the query parameters
+- **THEN** the parameter value is shown masked
+
+### Requirement: failed and empty runs in the diff
+When one of the two runs failed before a response arrived (timeout, network error, cancelled), the request diff SHALL be shown normally, and the Response section SHALL show the error details of the failed run next to the response of the other run. A run without a request key SHALL remain selectable through its item and timestamp.
+
+#### Scenario: S1/AC-5 failed run beside a successful run
+- **GIVEN** one run that failed with a timeout and one successful run
+- **WHEN** the user compares them
+- **THEN** the request diff is shown, and the Response section shows the error details of the failed run next to the response of the successful run
+
+#### Scenario: S1/AC-5 cancelled run is selectable
+- **GIVEN** a run that was cancelled before its request was sent
+- **WHEN** the user selects it and another run of the same request
+- **THEN** the Compare Runs action is enabled and the comparison opens
+
+### Requirement: large payloads in the diff
+A full body diff SHALL be computed for bodies up to 5 MB, off the main thread, with a progress indicator while it runs, and the UI SHALL stay responsive. Above 5 MB only a truncated diff SHALL be shown, with a warning that names the limit.
+
+#### Scenario: S1/AC-6 progress indicator while a 5 MB body is diffed
+- **GIVEN** two runs whose response bodies are about 5 MB each
+- **WHEN** the user compares them
+- **THEN** a progress indicator is shown while the diff is computed, and the rest of the application stays responsive
+
+#### Scenario: S1/AC-6 body above 5 MB is truncated with a warning
+- **GIVEN** a response body larger than 5 MB
+- **WHEN** the user compares it
+- **THEN** only the first part of the diff is shown, with a warning that the response is too large to compare in full
+
+### Requirement: local and read-only comparison
+The comparison SHALL be computed locally in the application. No history data SHALL be sent to any service, no diff result SHALL be stored, and the Diff view SHALL NOT change, delete or re-run any history entry.
+
+#### Scenario: Diff is read-only
+- **WHEN** the user works in the Diff view
+- **THEN** no history entry is changed, deleted or re-run, and no request leaves the application
+
+### Requirement: diff errors fall back without losing data
+If a structural JSON diff fails, or a body is not valid JSON although declared as JSON, the body SHALL fall back to a text diff with a non-blocking notice. If the entry of a selected run was deleted while the Diff view is open, the view SHALL stay usable and show "One of the selected runs is no longer available". A diff error SHALL NOT change history data, and error logs SHALL carry size and content type only, never body content.
+
+#### Scenario: invalid JSON falls back to text
+- **GIVEN** a body declared as JSON that cannot be parsed
+- **WHEN** the body is compared
+- **THEN** a text diff is shown for it with a non-blocking notice
+
+#### Scenario: deleted run while the Diff view is open
+- **WHEN** one of the compared entries is deleted while the Diff view is open
+- **THEN** the view stays usable and shows "One of the selected runs is no longer available"

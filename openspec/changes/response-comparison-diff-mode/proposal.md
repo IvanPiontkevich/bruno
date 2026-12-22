@@ -1,0 +1,66 @@
+## Why
+Users of the request History cannot compare two executions of a request. To find what changed (a query parameter, a JSON field, a status code, a header), they open each run, copy the data into an external diff tool and compare by eye. This is slow, error-prone for large JSON, and sends sensitive data to third-party tools.
+
+## What Changes
+- The History list (the per-request Timeline) gets a selection mode: checkboxes or Ctrl/Cmd+click choose entries, and the selected state is visible (S1/AC-1, FR-1).
+- A **Compare Runs** action is enabled only when exactly two HTTP entries are selected, in the Timeline toolbar and in the row context menu. Otherwise it is disabled with the tooltip "Select exactly two runs to compare" (S1/AC-1, FR-2).
+- A **Compare with...** entry in the row context menu opens a list of other runs of the same request and opens the diff directly (BA AF-4).
+- A third selection is blocked with a notice; the comparison is limited to two runs of the same request (BA BR-1, EC-3, reviewer answers to exploration Questions 1 and 3).
+- A Diff view opens as a modal with a summary header ("Request: N changes, Response: M changes" or "No differences found") and collapsible Request and Response sections (S1/AC-2, FR-7).
+- Request section: method, full URL, query parameters as key/value pairs, headers as key/value pairs with case-insensitive names and case-sensitive values, and request body (FR-3, BR-4).
+- Response section: status code, response headers, response body, and metadata (time and size) shown as values with a delta such as `+120 ms` and `-2.3 KB` (FR-4).
+- Body comparison: JSON is compared structurally with object key order ignored and array order significant; each change is reported with its path such as `$.data.items[2].price` (S1/AC-2, S1/AC-3, FR-5, BR-3). XML, HTML and plain text use a line-based diff from the already bundled `diff` library. Binary or unsupported content shows "identical" or "differs" with size and hash only (FR-5).
+- Display controls: side-by-side and inline modes, "Show only changes", "Ignore whitespace", Next and Previous change navigation with keyboard shortcuts, and an A/B swap. Runs are labelled A (older) and B (newer) by default (FR-6, FR-7, BR-2).
+- Sensitive values are masked before any value is rendered. Name rules cover Authorization, Cookie, Set-Cookie, API keys and sensitive query parameters, and they are moved from the AI context code into the shared package `@usebruno/common` so both use one set. Value-based masking hides the current values of enabled secret environment variables wherever they occur. A masked value that differs between runs is marked as changed without revealing either value (S1/AC-4, FR-8, BR-5). The History display itself is not changed by this, so header masking in History is a separate decision (see Clarifications).
+- A failed run (timeout, network error, cancelled) shows its request diff normally, and its error details are shown next to the other run's response (S1/AC-5, AF-3).
+- Large bodies: a full diff up to 5 MB is computed off the main thread with a progress indicator. Above 5 MB only a truncated diff is shown, with a warning (S1/AC-6, EC-1, reviewer answer to exploration Question 2).
+- The Diff view is read-only and computes everything locally; no history data is sent anywhere and no diff result is stored (BR-6, Security).
+- Error handling: a deleted entry shows "One of the selected runs is no longer available"; invalid JSON falls back to a text diff with a notice; a structural diff failure falls back to a text diff; no error log contains body content (EC-4, EC-5, NFR Auditability).
+
+## Capabilities
+### New Capabilities
+- `request-history-compare`: selection of two HTTP runs in the request History, the Compare Runs action, the Diff view (summary, request and response sections, navigation, display modes), the diff engine (structural JSON, text, binary), and the masking of sensitive values in the diff.
+
+### Modified Capabilities
+None. No main spec exists yet in this project, so the request History is read and extended in code, not specified in openspec/specs/.
+
+## Impact
+- **bruno-app** (`packages/bruno-app`): the Timeline list and its row menu (`src/components/ResponsePane/Timeline/`) gain selection and the Compare Runs action; a new Diff view folder for the modal; a diff utility module with the adapter that turns the history request's object headers into the array shape the existing VisualDiffViewer section components need; the value-based masking helper. The collections slice (`src/providers/ReduxStore/slices/collections/index.js`) is read, not changed in its data shape. History data stays as it is, and no run key is added to the stored entries.
+- **bruno-common** (`packages/bruno-common`): new masking module holding the name rules and the value-based masking helper, with its unit tests.
+- **bruno-electron** (`packages/bruno-electron/src/ipc/ai/context.js`): imports the moved masking rules from `@usebruno/common` instead of its own copy. Its behaviour must not change (`context.spec.js` must pass).
+- **Dependencies**: none new. `diff` 5.2.2 and the existing CodeMirror-based viewer are reused; the licence check of `diff` is an Apply task.
+- **APIs and data**: no IPC change, no request engine change, no persistence change. History stays in memory for the session.
+- **Documentation**: a Compare Runs section in `packages/bruno-docs/` (readme.md, package.json), as listed in the exploration's Documentation Impact. The main repository readme.md is not changed.
+- **Out of scope, stated in the Diff view**: comparing more than two runs, comparing a run with a saved example or pasted payload, export or sharing, ignore rules for timestamps or IDs, "ignore array order", visual diff of binary content, automated assertions based on diffs.
+
+## Clarifications
+- Q: Can runs of different requests or endpoints be compared? A: No, only runs of the same request; a different-request pair is blocked. Source: reviewer (exploration Question 1, answer A)
+- Q: Is export or sharing of diff results needed? A: No, out of scope for this release. Source: BA task (Out of Scope)
+- Q: What is the maximum size for a full diff, and what happens above it? A: Full diff up to 5 MB; above it a truncated diff with a warning. Source: reviewer (exploration Question 2, answer A)
+- Q: Where does the Diff view open, and what happens on a third selection? A: In a modal; a third selection is blocked with a notice. Source: reviewer (exploration Question 3, answer as written: modal, third selection blocked)
+- Q: Is array order significant? A: Yes, by default; no "ignore array order" toggle in this release. Source: BA task (BR-3, Out of Scope)
+- Q: Which values are masked, given that History does not mask headers today? A: Authorization, Cookie, Set-Cookie, API key and secret variable values in headers and bodies, plus URL and query parameters. Source: reviewer (exploration Question 4, answer A). Code: packages/bruno-app/src/components/ResponsePane/Timeline/TimelineItem/Common/Headers/index.js renders headers unmasked, so the masking is added by this change, which contradicts the premise of S1/AC-4 that masking already exists in History. Source: code
+- Q: Which diff library? A: `diff` 5.2.2, already a dependency of bruno-app; licence check is an Apply task. Source: BA task (Q4 settled by the exploration)
+
+## Traceability
+- S1/AC-1: request-history-compare / Requirement: selection and Compare Runs enablement
+- S1/AC-2: request-history-compare / Requirement: request and response differences in the Diff view
+- S1/AC-3: request-history-compare / Requirement: JSON structural comparison
+- S1/AC-4: request-history-compare / Requirement: sensitive values masked in the diff
+- S1/AC-5: request-history-compare / Requirement: failed and empty runs in the diff
+- S1/AC-6: request-history-compare / Requirement: large payloads in the diff
+
+## Test Scope
+In this flow: 
+- bruno-common: unit tests of the masking module (name rules for headers, body keys, query parameters and URL values; value-based masking of secret values).
+- bruno-electron: `packages/bruno-electron/src/ipc/ai/context.spec.js` keeps passing after the move of the rules.
+- bruno-app unit tests: the diff engine (structural JSON with key order ignored, text, binary identical/differs, failed-run handling), the selection rules (exactly two; third blocked), the Compare Runs enablement, the run key (requestUid with `type === 'request'`, scripted entries excluded, fallback key for an entry without uid), the VisualDiffViewer adapter (object headers to arrays, URL query to params, case-insensitive header match).
+- bruno-app integration tests (jest with jsdom): the Timeline list with selection, and the Diff view rendering from two timeline entries.
+- Existing bruno-app specs that must keep passing: `src/utils/timeline/index.spec.js`, `src/components/ResponsePane/RunnerTimeline/index.spec.js`, the Timeline specs under `src/components/ResponsePane/Timeline/`, and `src/providers/ReduxStore/slices/collections/timeline-routing.spec.js`.
+- Runner names: `npm test --workspace=packages/bruno-app`, `npm test --workspace=packages/bruno-common`, `npm test --workspace=packages/bruno-electron`.
+
+Left to the test flow:
+- S1/AC-6: performance - the 5 MB render within 3 seconds, the progress indicator, and UI responsiveness in a real browser (unit and jsdom tests cannot measure rendering time).
+- NFR: 1 MB render below 1 s (p95), 50 FPS scrolling of 10 000 lines - performance.
+- S1/AC-1 and S1/AC-2 in a real browser: the Compare Runs flow from selection to the Diff view - end-to-end (the unit and integration tests above prove the logic and the rendering).
+- Existing end-to-end suites affected by the Timeline changes, to run again: `tests/request/timeline/` (timeline-scoped-request-attribution, timeline-runrequest-network-error, timeline-runrequest-skip, timeline-nested-runrequest, timeline-scripted-requests, timeline-url-update), `tests/response/timeline-headers/timeline-headers.spec.ts`, and `tests/response/response-time.spec.ts`.

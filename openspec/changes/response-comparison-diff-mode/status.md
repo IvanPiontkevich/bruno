@@ -1,11 +1,6 @@
-Status: new
-Step: New
+Status: proposed
+Step: Proposal
 Schema: spec-driven
 Pass: 1
 Round: 1
-
-Artifacts:
-- proposal: ready
-- specs: blocked (needs proposal)
-- design: blocked (needs proposal)
-- tasks: blocked (needs specs, design)
+Open questions: 0

@@ -1,18 +1,19 @@
 import { toRawRequest, toRawResponse } from './requestAdapter';
 import { diffJson } from './jsonDiff';
-import { compareBinary, diffTextLines } from './bodyDiff';
+import { compareBinary, diffTextLines, fingerprintBody } from './bodyDiff';
 import { diffLargeBody, isLargeBody } from './largeBody';
-import { maskRow } from './mask';
+import { maskRow, maskTextLine } from './mask';
 
 const sameText = (a, b) => String(a ?? '') === String(b ?? '');
 
-const scalarRow = (group, name, valueA, valueB) => ({
+const scalarRow = (group, name, valueA, valueB, extra = {}) => ({
   group,
   name,
   maskName: name,
   valueA: String(valueA ?? ''),
   valueB: String(valueB ?? ''),
-  status: sameText(valueA, valueB) ? 'same' : 'changed'
+  status: sameText(valueA, valueB) ? 'same' : 'changed',
+  ...extra
 });
 
 const keyedPairs = (pairs, normalizeName) => {
@@ -73,7 +74,10 @@ const bodyRows = (group, bodyA, bodyB) => {
   }
 
   if (bodyA.mode === 'binary' || bodyB.mode === 'binary') {
-    const { status, sizeA, sizeB, hashA, hashB } = compareBinary(bodyText(bodyA), bodyText(bodyB));
+    const fingerprint = (body) => (body.buffer
+      ? fingerprintBody(body.buffer, true)
+      : fingerprintBody(bodyText(body)));
+    const { status, sizeA, sizeB, hashA, hashB } = compareBinary(fingerprint(bodyA), fingerprint(bodyB));
     const row = { group, name: 'file', maskName: 'file', status, valueA: `${sizeA} bytes, hash ${hashA}`, valueB: `${sizeB} bytes, hash ${hashB}` };
     return { rows: [row], notices };
   }
@@ -115,18 +119,20 @@ const requestRows = (rawA, rawB) => [
 const responseRows = (rawA, rawB) => [
   scalarRow('response', 'status', rawA.status, rawB.status),
   scalarRow('response', 'statusText', rawA.statusText, rawB.statusText),
-  scalarRow('response', 'duration', rawA.duration, rawB.duration),
-  scalarRow('response', 'size', rawA.size, rawB.size),
+  scalarRow('response', 'duration', rawA.duration, rawB.duration, { metric: true }),
+  scalarRow('response', 'size', rawA.size, rawB.size, { metric: true }),
   scalarRow('response', 'error', rawA.error, rawB.error),
   ...headerRows('responseHeader', rawA.headers, rawB.headers)
 ];
 
-const failedRunNotices = (rawA, rawB) => [
-  ...(rawA.error ? [{ kind: 'failedRun', side: 'A', message: rawA.error }] : []),
-  ...(rawB.error ? [{ kind: 'failedRun', side: 'B', message: rawB.error }] : [])
+const failedRunNotices = (rawA, rawB, secrets) => [
+  ...(rawA.error ? [{ kind: 'failedRun', side: 'A', message: maskTextLine(rawA.error, secrets) }] : []),
+  ...(rawB.error ? [{ kind: 'failedRun', side: 'B', message: maskTextLine(rawB.error, secrets) }] : [])
 ];
 
-const countChanges = (rows) => rows.filter((row) => row.status !== 'same').length;
+const countsAsChange = (row) => !row.metric && row.status !== 'same' && row.status !== 'not compared';
+
+const countChanges = (rows) => rows.filter(countsAsChange).length;
 
 export const compareEntries = (entryA, entryB, secrets = []) => {
   if (!entryA || !entryB) {
@@ -148,6 +154,6 @@ export const compareEntries = (entryA, entryB, secrets = []) => {
     response,
     requestChanges: countChanges(request),
     responseChanges: countChanges(response),
-    notices: [...requestBody.notices, ...responseBody.notices, ...failedRunNotices(rawResponseA, rawResponseB)]
+    notices: [...requestBody.notices, ...responseBody.notices, ...failedRunNotices(rawResponseA, rawResponseB, secrets)]
   };
 };

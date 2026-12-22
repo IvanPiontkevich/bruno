@@ -29,17 +29,24 @@ describe('useCompareResult', () => {
 
   it('S1/AC-6 runs the comparison in a worker and returns no result until the worker sends one', () => {
     const { result, unmount } = renderHook(() => useCompareResult(entryA, entryB, secrets));
-    expect(result.current).toBeNull();
+    expect(result.current.result).toBeNull();
     const [worker] = mockWorkers;
     expect(worker.postMessage).toHaveBeenCalledWith({ entryA, entryB, secrets });
 
     act(() => worker.onmessage({ data: { type: 'progress', stage: 'comparing' } }));
-    expect(result.current).toBeNull();
+    expect(result.current.result).toBeNull();
 
     act(() => worker.onmessage({ data: { type: 'result', result: { request: [], response: [] } } }));
-    expect(result.current).toEqual({ request: [], response: [] });
+    expect(result.current.result).toEqual({ request: [], response: [] });
 
     unmount();
     expect(worker.terminate).toHaveBeenCalled();
+  });
+
+  it('S1/AC-6 reports an error state when the worker fails', () => {
+    const { result } = renderHook(() => useCompareResult(entryA, entryB, secrets));
+    const [worker] = mockWorkers;
+    act(() => worker.onerror(new Error('boom')));
+    expect(result.current).toEqual({ result: null, error: true });
   });
 });

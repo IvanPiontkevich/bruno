@@ -50,12 +50,30 @@ describe('compareEntries', () => {
     expect(bodyRows.every((r) => r.kind === 'text')).toBe(true);
   });
 
-  it('S1/AC-5 reports file bodies as not compared', () => {
+  it('S1/AC-5 reports file bodies as differs when their content differs', () => {
     const result = compareEntries(
       { ...run(), response: { status: 200, headers: { 'content-type': 'image/png' }, data: 'PNG-A' } },
       { ...run(), response: { status: 200, headers: { 'content-type': 'image/png' }, data: 'PNG-B' } }
     );
-    expect(result.response.find((r) => r.name === 'file').status).toBe('not compared');
+    expect(result.response.find((r) => r.name === 'file').status).toBe('changed');
+  });
+
+  it('S1/AC-5 reports file bodies as identical when their content matches', () => {
+    const result = compareEntries(
+      { ...run(), response: { status: 200, headers: { 'content-type': 'image/png' }, data: 'PNG-A' } },
+      { ...run(), response: { status: 200, headers: { 'content-type': 'image/png' }, data: 'PNG-A' } }
+    );
+    expect(result.response.find((r) => r.name === 'file').status).toBe('same');
+  });
+
+  it('S1/AC-5 does not count duration and size rows as changes', () => {
+    const result = compareEntries(
+      { ...run(), response: { status: 200, headers: {}, data: '{}', duration: 10, size: 2 } },
+      { ...run(), response: { status: 200, headers: {}, data: '{}', duration: 99, size: 2 } }
+    );
+    const metric = result.response.find((r) => r.name === 'duration');
+    expect(metric).toMatchObject({ metric: true });
+    expect(result.responseChanges).toBe(0);
   });
 
   it('S1/AC-5 never reports a redacted request body as identical', () => {

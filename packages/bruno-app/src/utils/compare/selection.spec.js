@@ -1,4 +1,4 @@
-import { getSelectionState } from './selection';
+import { getSelectionState, orderByTime } from './selection';
 
 const run = (itemUid, timestamp) => ({ type: 'request', itemUid, requestUid: `r${timestamp}`, timestamp });
 
@@ -23,5 +23,14 @@ describe('getSelectionState', () => {
   it('S1/AC-5 allows a cancelled run that has an item and timestamp', () => {
     const cancelled = { type: 'request', itemUid: 'i1', timestamp: 9, data: { response: { error: 'cancelled' } } };
     expect(getSelectionState([cancelled, run('i1', 2)]).canCompare).toBe(true);
+  });
+});
+
+describe('orderByTime', () => {
+  it('S1/AC-1 puts the older run first and the newer second', () => {
+    const older = run('i1', 1);
+    const newer = run('i1', 2);
+    expect(orderByTime(newer, older)).toEqual([older, newer]);
+    expect(orderByTime(older, newer)).toEqual([older, newer]);
   });
 });

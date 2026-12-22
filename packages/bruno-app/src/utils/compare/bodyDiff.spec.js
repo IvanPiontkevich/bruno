@@ -1,4 +1,4 @@
-import { diffTextLines, compareBinary } from './bodyDiff';
+import { diffTextLines, compareBinary, fingerprintBody } from './bodyDiff';
 
 describe('diffTextLines', () => {
   it('S1/AC-2 marks a changed line as removed and added', () => {
@@ -19,16 +19,20 @@ describe('diffTextLines', () => {
 });
 
 describe('compareBinary', () => {
-  it('S1/AC-3 reports file bodies as not compared, never identical, with size and hash', () => {
-    const result = compareBinary('ab', 'ab');
-    expect(result).toMatchObject({ status: 'not compared', sizeA: 2, sizeB: 2 });
+  it('S1/AC-2 reports equal binary bodies as identical with size and hash', () => {
+    const result = compareBinary(fingerprintBody('AAEC', true), fingerprintBody('AAEC', true));
+    expect(result).toMatchObject({ status: 'same', sizeA: 3, sizeB: 3 });
     expect(result.hashA).toBe(result.hashB);
   });
 
-  it('S1/AC-3 reports differing file bodies with their sizes and hashes', () => {
-    const result = compareBinary('ab', 'abc');
-    expect(result.status).toBe('not compared');
-    expect(result.sizeB).toBe(3);
+  it('S1/AC-3 reports differing binary bodies as differs with their sizes and hashes', () => {
+    const result = compareBinary(fingerprintBody('AAEC', true), fingerprintBody('AAECBA==', true));
+    expect(result.status).toBe('changed');
+    expect(result.sizeB).toBe(4);
     expect(result.hashA).not.toBe(result.hashB);
+  });
+
+  it('S1/AC-2 reports bodies of different size as differs', () => {
+    expect(compareBinary(fingerprintBody('ab'), fingerprintBody('abc')).status).toBe('changed');
   });
 });

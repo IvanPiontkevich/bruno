@@ -63,7 +63,7 @@ const parseMultipartParts = (text, contentType) => {
 
 export const REDACTED_BODY = '<request body redacted>';
 
-export const parseBody = (data, fullContentType = '') => {
+export const parseBody = (data, fullContentType = '', dataBuffer = null) => {
   if (data === null || data === undefined || data === '') return { mode: 'none' };
   if (data === REDACTED_BODY) return { mode: 'redacted', text: data };
   const type = mediaType(fullContentType);
@@ -84,33 +84,35 @@ export const parseBody = (data, fullContentType = '') => {
       return { mode: 'json', valid: false, text: data };
     }
   }
-  if (BINARY_TYPE.test(type)) return { mode: 'binary', text: String(data) };
+  if (BINARY_TYPE.test(type)) return { mode: 'binary', text: String(data), buffer: dataBuffer };
   return { mode: 'text', text: typeof data === 'string' ? data : JSON.stringify(data, null, 2) };
 };
 
-export const toRawRequest = (requestSent = {}) => {
-  const headers = headerList(requestSent.headers);
-  const { base, query } = splitUrl(requestSent.url || '');
-  const fullContentType = getFullContentType(requestSent.headers);
+export const toRawRequest = (requestSent) => {
+  const sent = requestSent ?? {};
+  const headers = headerList(sent.headers);
+  const { base, query } = splitUrl(sent.url || '');
+  const fullContentType = getFullContentType(sent.headers);
   return {
-    method: requestSent.method || '',
+    method: sent.method || '',
     url: base,
     query,
     headers,
-    body: parseBody(requestSent.data, fullContentType)
+    body: parseBody(sent.data, fullContentType)
   };
 };
 
-export const toRawResponse = (response = {}) => {
-  const headers = headerList(response.headers);
+export const toRawResponse = (response) => {
+  const res = response ?? {};
+  const headers = headerList(res.headers);
   return {
-    status: response.status ?? null,
-    statusText: response.statusText || '',
+    status: res.status ?? null,
+    statusText: res.statusText || '',
     headers,
-    duration: response.duration ?? null,
-    size: response.size ?? null,
-    error: response.error ? String(response.error.message || response.error) : '',
-    body: parseBody(response.data, getFullContentType(response.headers))
+    duration: res.duration ?? null,
+    size: res.size ?? null,
+    error: res.error ? String(res.error.message || res.error) : '',
+    body: parseBody(res.data, getFullContentType(res.headers), res.dataBuffer ?? null)
   };
 };
 

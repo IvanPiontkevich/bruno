@@ -1,6 +1,6 @@
 import { isSensitiveName, maskSecretValues, REDACTED_VALUE } from '@usebruno/common';
 
-const KEY_VALUE = /(?<![A-Za-z0-9_.-])("?)([A-Za-z0-9_.-]+)\1(\s*:\s*|=)("[^"]*"?|[^"\s,&}\]]*)/g;
+const KEY_VALUE = /(?<![A-Za-z0-9_.-])("?)([A-Za-z0-9_.-]+)\1(\s*:\s*|=)("(?:[^"\\\r\n]|\\.)*"?|[^"\r\n&,;}\]]*)/g;
 
 export const maskTextLine = (line, secrets = []) => {
   const keyMasked = line.replace(KEY_VALUE, (match, quote, key, separator, value) => {
@@ -9,6 +9,16 @@ export const maskTextLine = (line, secrets = []) => {
     return `${quote}${key}${quote}${separator}${replacement}`;
   });
   return maskSecretValues(keyMasked, secrets);
+};
+
+export const redactTree = (value) => {
+  if (Array.isArray(value)) return value.map(redactTree);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, child]) => [key, isSensitiveName(key) ? REDACTED_VALUE : redactTree(child)])
+    );
+  }
+  return value;
 };
 
 const maskScalar = (value, name, secrets) => {

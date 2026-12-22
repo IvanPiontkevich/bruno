@@ -37,10 +37,17 @@ const hashString = (value) => {
   return hash.toString(16).padStart(8, '0');
 };
 
-export const compareBinary = (a = '', b = '') => ({
-  status: 'not compared',
-  sizeA: a.length,
-  sizeB: b.length,
-  hashA: hashString(a),
-  hashB: hashString(b)
+const decodedSize = (base64) => Math.floor((base64.length * 3) / 4) - (base64.match(/=*$/)?.[0].length ?? 0);
+
+export const fingerprintBody = (value = '', encoded = false) => ({
+  size: encoded ? decodedSize(value) : value.length,
+  hash: hashString(value)
+});
+
+export const compareBinary = (a, b) => ({
+  status: a.size === b.size && a.hash === b.hash ? 'same' : 'changed',
+  sizeA: a.size,
+  sizeB: b.size,
+  hashA: a.hash,
+  hashB: b.hash
 });

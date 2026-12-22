@@ -12,6 +12,8 @@ import { useCompareSelection } from './useCompareSelection';
 import CompareRuns from './CompareRuns/index';
 import CompareDiff from './CompareDiff/index';
 import { getCompareSecrets } from 'utils/compare/secretsForCompare';
+import { orderByTime } from 'utils/compare/selection';
+import { getRunKey } from 'utils/compare/runKey';
 
 const toCompareEntry = (entry) => ({
   ...entry,
@@ -81,7 +83,15 @@ const Timeline = ({ collection, item }) => {
   const [compared, setCompared] = useState(null);
   const compareSecrets = useMemo(() => getCompareSecrets(collection), [collection]);
 
-  const openComparison = (entryA, entryB) => setCompared([toCompareEntry(entryA), toCompareEntry(entryB)]);
+  const openComparison = (entryA, entryB) => {
+    const [older, newer] = orderByTime(entryA, entryB);
+    setCompared([toCompareEntry(older), toCompareEntry(newer)]);
+  };
+  const comparedStale = useMemo(() => {
+    if (!compared) return false;
+    const liveKeys = new Set(runEntries.map(getRunKey));
+    return compared.some((entry) => !liveKeys.has(getRunKey(entry)));
+  }, [compared, runEntries]);
   const openSelected = () => {
     const [entryA, entryB] = compareSelection.selectedEntries;
     openComparison(entryA, entryB);
@@ -213,7 +223,7 @@ const Timeline = ({ collection, item }) => {
       </div>
 
       {compared && (
-        <CompareDiff entryA={compared[0]} entryB={compared[1]} secrets={compareSecrets} onClose={() => setCompared(null)} />
+        <CompareDiff entryA={compared[0]} entryB={compared[1]} secrets={compareSecrets} stale={comparedStale} onClose={() => setCompared(null)} />
       )}
     </StyledWrapper>
   );

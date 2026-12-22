@@ -8,3 +8,5 @@ export const getSelectionState = (selected) => {
   if (!isSameRequest(selected[0], selected[1])) return { canCompare: false, reason: 'different' };
   return { canCompare: true, reason: null };
 };
+
+export const orderByTime = (a, b) => (new Date(a.timestamp) <= new Date(b.timestamp) ? [a, b] : [b, a]);

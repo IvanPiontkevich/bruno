@@ -2,9 +2,14 @@ import { compareEntries } from './compareEntries';
 
 export const runCompareJob = ({ entryA, entryB, secrets }, post) => {
   post({ type: 'progress', stage: 'comparing' });
-  const result = compareEntries(entryA, entryB, secrets);
-  post({ type: 'result', result });
-  return result;
+  try {
+    const result = compareEntries(entryA, entryB, secrets);
+    post({ type: 'result', result });
+    return result;
+  } catch {
+    post({ type: 'error' });
+    return null;
+  }
 };
 
 if (typeof document === 'undefined' && typeof self !== 'undefined') {

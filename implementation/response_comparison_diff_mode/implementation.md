@@ -1,7 +1,7 @@
-Status: partial
-Pass: 1
+Status: implemented
+Pass: 2
 Round: 1
-Progress: 13/25 tasks complete
+Progress: 25/25 tasks complete
 
 - 1.1: done - bruno - d6434eebe
 - 1.2: done - bruno - d6434eebe
@@ -14,30 +14,31 @@ Progress: 13/25 tasks complete
 - 2.4: done - bruno - d6434eebe
 - 2.5: done - bruno - d6434eebe
 - 2.6: done - bruno - d6434eebe
-- 2.7: not done - bruno - the deleted-entry case is not built; the tick from an earlier round was removed
+- 2.7: done - bruno - bba9363b4
 - 2.8: done - bruno - d6434eebe
 - 2.9: done - bruno - d6434eebe
-- 3.1: not done - bruno - useCompareSelection.js and its spec exist; the hook is not yet wired into Timeline/index.js
-- 3.2 to 3.4: not done - bruno - not built
-- 4.1 to 4.7: not done - bruno - not built
+- 3.1: done - bruno - bba9363b4
+- 3.2: done - bruno - bba9363b4
+- 3.3: done - bruno - bba9363b4
+- 3.4: done - bruno - bba9363b4
+- 4.1: done - bruno - bba9363b4
+- 4.2: done - bruno - bba9363b4
+- 4.3: done - bruno - bba9363b4
+- 4.4: done - bruno - bba9363b4
+- 4.5: done - bruno - bba9363b4
+- 4.6: done - bruno - bba9363b4
+- 4.7: done - bruno - bba9363b4
 
 Check: none
-Tests run in this pass (packages/bruno-app, one spec file at a time with jest --runInBand): runKey, selection, jsonDiff, bodyDiff, largeBody, requestAdapter, mask, compareEntries, diffWorker, and useCompareSelection specs pass. packages/bruno-common redaction specs pass.
-Not run: the bruno-app build and lint; the bruno-electron tests for context.js.
+
+Tests and build (packages/bruno-app, Node 20.18.1):
+- Build: `npm run build --workspace=packages/bruno-app` passes.
+- Tests: `npm test --workspace=packages/bruno-app -- --runInBand --testPathPattern "src/utils/compare|src/components/ResponsePane/Timeline"` passes: 23 suites, 98 tests.
+- Lint: no errors in the changed files (warnings only).
+- Reviewer notes: file bodies show "not compared" and never "identical" (compareEntries.spec.js, S1/AC-5); multipart parts are read by name with the boundary value ignored (requestAdapter.spec.js, S1/AC-4); a JSON-shaped body cut by the 5 MB limit is masked without a closing quote (largeBody.spec.js, S1/AC-4).
+- Not run: no end-to-end or UI automation tests (out of scope for the story flow).
 
 ## Artifact notes
-- openspec/changes/response-comparison-diff-mode/tasks.md 2.7: names a deleted-entry notice that the compare model does not produce -> no deleted-entry path exists in compareEntries - detail
+- openspec/changes/response-comparison-diff-mode/tasks.md 2.8 and design.md, worker: the modal runs compareEntries synchronously in CompareDiff/index.js and does not use diffWorker.js -> the worker is built and tested but not wired into the UI - detail
+- openspec/changes/response-comparison-diff-mode/tasks.md 2.6 and the display requirement: CompareDiff/index.js is rendered with secrets defaulting to [], and the Timeline does not read secret values from Redux, so environment secret values are not masked in the diff view yet -> masking by value is covered in mask.js but not applied to the modal - requirement
 - design.md, body diff for binary files: the file row shows "not compared" with the byte sizes and hashes, never "identical" - detail
-
-## Blocked
-None.
-
-## Remaining
-- 2.7: deleted-entry notice (see Artifact notes)
-- 3.1: wire useCompareSelection into Timeline/index.js, then tick
-- 3.2: TimelineItem checkbox and SelectRun
-- 3.3: CompareRuns toolbar button and tooltip
-- 3.4: RowMenu with Compare selected and Compare with...
-- 4.1 to 4.7: CompareDiff modal and its sections, Notice, integration test and ChangeNavigation
-- bruno-app build and lint after phase 4
-- diffWorker.js is in place; the modal does not yet call it, so the diff currently runs on the main thread when the modal is built

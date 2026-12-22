@@ -1,7 +1,7 @@
 # Brownfield Exploration: Response Comparison (Diff Mode)
 
 Status: concluded
-Pass: 2
+Pass: 3
 
 ## Discovery Context
 ### Feature Name
@@ -46,15 +46,15 @@ No main specs. Nothing to compare.
 ### Implementation Feasibility
 Medium Complexity - the data and the diff libraries already exist, but selection, a new Diff view, masking of headers (absent today) and the diff engine are all new code in the app renderer.
 ### Recommended Approach
-Keep the History data as it is and add the comparison in bruno-app: a selection state on the Timeline list, a Compare Runs action that reads the two `request` entries by timestamp, and a Diff view built on the already-present `diff` library (5.2.2) for text, with a small structural JSON comparison (sorted keys) for JSON bodies. Add a masking step for header values, query parameters (in the Request section and in the URL) and secret variables in the diff, because the Timeline shows raw headers today. The name rules move from bruno-electron's ai/context.js into @usebruno/common so the renderer and the main process share them (see Dependency Analysis). Keep the diff local and read-only (BA BR-6, Regulatory constraint).
+Keep the History data as it is and add the comparison in bruno-app, for HTTP entries only: a selection state on the Timeline list keyed by the run key (`requestUid` of `type: 'request'` entries, with a fallback key for runs whose uid was cleared, see Data Model Analysis), a Compare Runs action in the toolbar and a row context menu (Gap-7), and a Diff view in a modal (Question 3). The Request section reuses the VisualDiffViewer section components through an adapter, because the history request holds `headers` as an object and no `params` array (see Reusable Components). The Response section reuses the SpecDiffModal rows and change navigation, fed by a text diff from `diff` 5.2.2 (the AiChatSidebar DiffView pattern) for text bodies and a small structural JSON comparison (sorted keys, path output) for JSON. Masking has two parts, both applied before any value is rendered: name rules (Authorization, Cookie, Set-Cookie, API key, and the sensitive query parameters and URL values) move from bruno-electron's ai/context.js into @usebruno/common, and value-based masking masks the current values of secret environment variables wherever they occur, because history stores interpolated values that a name rule cannot see (Question 4). Limit: a secret changed since the run, or removed from the environment, is not matched. Keep the diff local and read-only (BA BR-6, Regulatory constraint).
 ### Estimated Change Surface
-Medium - about 6-10 renderer files (Timeline list, a new Diff view folder, a diff utility module, masking helper) plus specs, the moved masking rules in packages/bruno-common and their re-import in packages/bruno-electron/src/ipc/ai/context.js; no change to the request engine or the IPC behaviour.
+Medium - about 6-10 renderer files (Timeline list and row menu, a new Diff view folder, a diff utility module with the VisualDiffViewer adapter, the value-based masking helper) plus specs, the moved masking rules in packages/bruno-common and their re-import in packages/bruno-electron/src/ipc/ai/context.js; no change to the request engine or the IPC behaviour.
 
 ## Architecture Overview
 ### Relevant Domains
 - Request history (Timeline): renderer Redux slice collections, component ResponsePane/Timeline.
-- Diff: no existing module. Existing diff UI dependencies: `diff` 5.2.2 and `diff2html` (packages/bruno-app/package.json:46-47).
-- Masking: the name-based rules (headers, parameters, body keys, secret variables) are in packages/bruno-electron/src/ipc/ai/context.js (main process, CommonJS; used by the AI surfaces and app/mock-server/mock-rule-matcher.js). The editor masking in packages/bruno-app/src/utils/common/masked-editor.js hides content in CodeMirror and has no name rules. The Timeline uses neither.
+- Diff: no existing module for history runs. Existing diff UI dependencies: `diff` 5.2.2 and `diff2html` (packages/bruno-app/package.json:46-47). Display components reused: VisualDiffViewer sections, SpecDiffModal rows and change navigation, AiChatSidebar DiffView (see Reusable Components).
+- Masking: the name-based rules (headers, parameters, body keys, secret variables) are in packages/bruno-electron/src/ipc/ai/context.js (main process, CommonJS; used by the AI surfaces and app/mock-server/mock-rule-matcher.js). The current values of secret variables come from getEnvironmentVariablesMasked (packages/bruno-app/src/utils/collections/index.js:1297, filter on `variable.secret` at :1315), which the value-based masking reuses. The editor masking in packages/bruno-app/src/utils/common/masked-editor.js hides content in CodeMirror and has no name rules. The Timeline uses none of them.
 ### Existing Capabilities
 Present, nothing reused yet: /workspace/knowledge/ does not exist ("Not present"). Main specs: none.
 ### High-Level Flow
@@ -66,7 +66,7 @@ Request run -> electron IPC (packages/bruno-electron/src/ipc/network/index.js:84
 Path: packages/bruno-app/src/components/ResponsePane/Timeline/index.js
 Purpose: list of history entries for one item (filters, chips, scroll persistence).
 Relevance: place for the selection state and the Compare Runs action.
-Potential Changes: selection checkboxes, selection counter, action button.
+Potential Changes: selection checkboxes, selection counter, action button, row context menu (Compare selected, Compare with..., Gap-7).
 #### File
 Path: packages/bruno-app/src/components/ResponsePane/Timeline/buildEntries.js
 Purpose: builds the visible entries and sorts them by timestamp.
@@ -167,7 +167,7 @@ Recommended Reuse: buildRows, DiffRow, highlightCache and the change navigation 
 Name: VisualDiffViewer (Git)
 Location: packages/bruno-app/src/components/Git/VisualDiffViewer/ (VisualDiffUrlBar, VisualDiffParams, VisualDiffHeaders, VisualDiffAuth, VisualDiffBody, utils/diffUtils.js, utils/bruUtils.js)
 Purpose: a request diff of two requests: URL bar, params, headers, auth and body sections, each with a status (DIFF_STATUS added, deleted, modified, unchanged) and a word-level line diff (diffUtils.js). Used today by OpenAPISyncTab/EndpointChangeSection/EndpointVisualDiff.js.
-Recommended Reuse: the section components for the Request section (FR-3) and diffUtils for word-level highlighting of modified lines. Assumption: a history entry's data.request has the body, headers and params keys these components read (`request.body`, `request.headers`, `request.params`); Apply confirms it.
+Recommended Reuse: the Request section (FR-3) through an adapter, and diffUtils for word-level highlighting of modified lines. Finding (pass 3, replaces the pass 2 assumption): the history request is `requestSent` (packages/bruno-electron/src/ipc/network/index.js:1024-1030) with `url`, `method`, `headers` as an object, `data` and `dataBuffer`, and no `params` or `body.mode`. The sections read arrays: VisualDiffHeaders.js:5-20 calls `forEach` and `map` on `request.headers`, so passing the object would throw; VisualDiffParams.js:5 reads `request.params`; VisualDiffBody.js:24-31 reads `request.body.mode`. The adapter builds `headers` as an array of `{ name, value }` (header names matched case-insensitively, BR-4), `params` as query pairs parsed from the URL (type `query`) and an empty path list, and `body` with `mode` taken from the content type, all inside the story's diff utility module. Apply tests the adapter output against these three sections.
 ### Component
 Name: DiffView (AI chat)
 Location: packages/bruno-app/src/components/AiChatSidebar/DiffView/index.js (StyledWrapper.js)
@@ -211,8 +211,8 @@ None. BA constraint: no history data leaves the machine.
 #### Entity
 Name: collection.timeline entry (type `request`)
 Fields: `type`, `collectionUid`, `folderUid`, `itemUid`, `requestUid`, `timestamp` (number, ms), `data: { request, response, timestamp }`; gRPC/WS entries add `eventType`, `data.eventData`.
-Usage: the compare identifies a run by `itemUid` and `timestamp`; `request` holds method, url, headers, data; `response` holds status/statusCode, headers, data, size, duration, timeline.
-Note: no id field; `requestUid` identifies an HTTP run (see Gap-2). gRPC and WS entries are out of scope.
+Usage: the run key of an HTTP entry is `requestUid` with `type === 'request'` (pass 3): `requestUid` is set per run by initRunRequestEvent (collections/index.js:3427) and copied to the entry at :715; the lookup must also filter on `type === 'request'`, because scripted-request entries (`type: 'scripted-request'`, :3517-3521) carry the same uid. `request` (the `requestSent` object: url, method, headers as an object, data, dataBuffer, timestamp) holds the request; `response` holds status/statusCode, headers, data, size, duration, timeline.
+Note: no id field. `requestCancelled` (collections/index.js:665-683) clears `item.requestUid` (:680) for a run without a stream, so a cancelled run is selectable only through its entry's own `requestUid` or the fallback key (Gap-2). gRPC and WS entries are out of scope.
 
 ## Configuration Analysis
 ### Existing Configuration
@@ -236,7 +236,7 @@ None expected for the feature. The default length and size limits (Open Question
 - E2E suites listed under Existing Tests (tests/request/timeline/, tests/response/timeline-headers/, tests/response/response-time.spec.ts): impacted by the Timeline changes; the story flow never runs E2E, so they go under "Left to the test flow" in proposal.md.
 - context.spec.js (bruno-electron) and the bruno-common specs of the moved rules: must pass after the move.
 ### New Tests Required
-- Unit Tests: the diff engine (JSON structural with key order ignored, text diff, binary identical/differs, masking, failed-run handling), the selection rules (exactly two), the Compare Runs enablement; masking of headers, body keys, query parameters and URL values in bruno-common, next to the moved name rules.
+- Unit Tests: the diff engine (JSON structural with key order ignored, text diff, binary identical/differs, masking, failed-run handling), the selection rules (exactly two), the Compare Runs enablement; masking of headers, body keys, query parameters and URL values in bruno-common, next to the moved name rules; value-based masking of secret variable values (pass 3); the VisualDiffViewer adapter (object headers to arrays, URL query to params, case-insensitive header match, BR-4); the run key (requestUid with type 'request', scripted entries excluded, fallback key for an entry without uid, AF-3).
 - Integration Tests: the Timeline list with selection and the Diff view rendering from two timeline entries (jsdom, jest).
 - Left to the test flow: the 1 MB / 5 MB render time and the 50 FPS scrolling of NFR, the progress indicator in a real browser (AC-6), and the E2E path of the Compare Runs flow.
 
@@ -244,11 +244,11 @@ None expected for the feature. The default length and size limits (Open Question
 ### Gap-1
 Description: the BA task says sensitive values "stay masked in the diff, the same way they are masked in History today". The Timeline shows headers raw (Common/Headers/index.js renders `String(h.value)`); no masking exists in the Timeline path.
 Impact: BR-5 and FR-8 require new masking code; AC-4 cannot pass with the existing History behaviour as the reference.
-Recommendation: the diff masks by default; the masking rule is answered by the reviewer (Question 4, option A plus URL and query parameters).
+Recommendation: the diff masks by default; the masking rule is answered by the reviewer (Question 4, option A plus URL and query parameters). Pass 3 adds value-based masking of the current secret variable values (Architecture Overview, Risks): a name rule cannot see a secret under a neutral variable name, because history stores the interpolated value.
 ### Gap-2
 Description: a history entry has no id of its own, but each HTTP run carries a `requestUid` set when the run starts (packages/bruno-app/src/providers/ReduxStore/slices/collections/index.js:3427, initRunRequestEvent; copied to the entry at :715). Rows still use the list index as React key, and TimelineItem keeps its expanded state keyed by `timestamp`.
-Impact: selection and the Compare Runs lookup use `requestUid`; the row key and the timestamp-keyed expanded state are unchanged.
-Recommendation: key the selection by `requestUid` and resolve both entries from collection.timeline by `requestUid`. Assumption: an entry with no requestUid (item.requestUid cleared at :680) is not selectable; Apply confirms this with a test.
+Impact: selection and the Compare Runs lookup use the run key; the row key and the timestamp-keyed expanded state are unchanged.
+Recommendation (pass 3, reviewer): key the selection by `requestUid` and resolve both entries from collection.timeline with `type === 'request'`, so scripted-request entries that share the uid are never picked. A cancelled run's entry keeps the uid it got when its request-sent event arrived (:3517-3521); what `requestCancelled` clears is `item.requestUid` (:680), so any lookup through the item fails for it. Fallback key (AF-3): when an entry has no `requestUid` at all (a run whose request-sent event never arrived), its key is `{itemUid}:{timestamp}`. Such a run stays selectable, its response section shows the error or cancellation (BA AF-3), and the lookup uses the fallback only when `requestUid` is absent on the entry. Limit: the fallback key is not unique when two runs of one item share a timestamp in the same millisecond; Apply adds a test and a counter in that case.
 ### Gap-3
 Description: the Timeline is rendered by ResponsePane in two places (index.js:182 and :313-317) and only for the current item.
 Impact: "Compare Runs" is only available within the current request's history; cross-request comparison (BA Question 1) needs a different data source (all collection.timeline entries).
@@ -260,22 +260,29 @@ Recommendation: note in the release documentation; no code.
 ### Gap-5
 Description: no JSON structural diff and no request-history Diff view exist, and no code compares two history entries. The display layer exists in part (pass 2 correction of pass 1, which said `diff` was unused): packages/bruno-app/src/components/AiChatSidebar/DiffView/index.js uses `diffLines` from `diff` with collapsed context; OpenAPISyncTab/SpecDiffModal has the virtualised rows and change navigation; Git/VisualDiffViewer has the request-section components and word-level diffUtils (see Reusable Components).
 Impact: the JSON structural comparison (FR-5, BR-3, BR-4) and the history wiring are new code. The Diff view's display work is largely reused, which lowers the complexity of the view, not of the engine.
-Recommendation: reuse the VisualDiffViewer section components for the Request section, the AiChatSidebar/DiffView diffLines pattern for text bodies, and the SpecDiffModal rows and change navigation for the body and FR-6; write the JSON structural comparison as new code in a diff utility module.
+Recommendation: reuse the VisualDiffViewer section components for the Request section through the adapter in Reusable Components, the AiChatSidebar/DiffView diffLines pattern for text bodies, and the SpecDiffModal rows and change navigation for the body and FR-6; write the JSON structural comparison as new code in a diff utility module.
 
 ### Gap-6
 Description: the BA NFR asks for analytics events `history_compare_opened`, `history_compare_mode_changed`, `history_compare_no_diff`. The app has no usage tracking: packages/bruno-app/src/providers/App/useTelemetry.js:6 says so, and its only event is `start`.
 Impact: the events cannot be sent without new tracking, which the app does not have.
 Recommendation: drop the three events from the story (reviewer pass 2: drop or open question; dropped). The NFR rule that diff errors are logged with size and content type only still applies (Risks, Security).
 
+### Gap-7
+Description: the BA task requires a Compare with... entry in a row context menu (FR-2 "toolbar and context menu", AF-4 "Compare with... then pick a second entry from a filtered list"). No context menu exists on Timeline rows or the ResponsePane history: packages/bruno-app/src/components/ResponsePane/Timeline/TimelineItem/index.js has no menu, and a search for "Compare" in ResponsePane and Timeline finds no compare action (pass 3; ResponsePane/index.js has an unrelated context menu).
+Impact: FR-2 and AF-4 need a new menu on the row, with its own list filter (the entries of the same item), and a test that opens it. Not in the Timeline's current behaviour, so it adds one component.
+Recommendation: build the row menu with the existing menu pattern used in the sidebar (components/Sidebar/Collections/Collection/CollectionItem/CollectionItemRow/index.jsx), with Compare selected and Compare with..., both reading the same run key. The toolbar button is the primary entry; the menu is additive.
+
 ## Risks
 ### Technical Risks
 - Large bodies (AC-6, 5 MB) in CodeMirror and the `diff` library on the main thread; mitigation: compute in a Web Worker or chunked, show a progress indicator (BA EC-1).
 - Structural JSON diff on nested arrays: array order is significant by default (BR-3); mitigation: deterministic key sorting, path output as `$.a.b[2]`.
-- Timeline entries have no id of their own; `requestUid` is used (Gap-2).
+- Timeline entries have no id of their own; the run key is `requestUid` with `type === 'request'`, and a fallback key for entries without one (Gap-2). A scripted-request entry sharing the uid would be picked by a lookup that ignores `type`.
+- Header shape: the history request holds headers as an object, while the VisualDiffViewer sections need arrays (VisualDiffViewer adapter, Reusable Components). A direct reuse throws.
 ### Performance Risks
 - Rendering 10 000 diff lines at 50 FPS (NFR); mitigation: virtualised list or only changed hunks rendered.
 ### Security Risks
 - A masking regression would show secrets (BA security risk). Headers are not masked in the Timeline today (Gap-1). Mitigation: a dedicated masking test set, and the diff's masking applied before any value is rendered.
+- Value-based masking (pass 3): the current values of enabled secret variables are masked wherever they occur in the diff, because history stores the interpolated value and a name rule cannot see a secret under a neutral name. Limit, to state in the release documentation: a secret changed since the run, or removed from the environment, is not matched, so its old value can still show; the name rules still apply to the same run.
 - URL and query parameters: a secret in a query string (for example `?api_key=...`) is shown raw in the Timeline URL (TimelineItem/index.js:159, :175) and the AI context does not mask the URL string either (ipc/ai/context.js:235). Mitigation: maskUrl and maskQueryParams in the shared module (Question 4).
 - Logging: error logs must not include body content (NFR Auditability); analytics are dropped (Gap-6).
 ### Operational Risks

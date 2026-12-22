@@ -57,4 +57,15 @@ describe('compareEntries', () => {
     );
     expect(result.response.find((r) => r.name === 'file').status).toBe('not compared');
   });
+
+  it('S1/AC-5 never reports a redacted request body as identical', () => {
+    const redacted = { ...run(), requestSent: { url: 'https://x.test/api', method: 'POST', headers: { 'content-type': 'text/plain' }, data: '<request body redacted>' } };
+    const result = compareEntries(redacted, redacted);
+    expect(result.request.find((r) => r.name === 'body')).toMatchObject({ status: 'not compared' });
+  });
+
+  it('S1/AC-5 reports a deleted entry as a notice with no rows', () => {
+    const result = compareEntries(run({ body: '{}' }), undefined);
+    expect(result).toMatchObject({ request: [], response: [], notices: [{ kind: 'deleted' }] });
+  });
 });

@@ -8,6 +8,15 @@ import { usePersistedState } from 'hooks/usePersistedState';
 import { useTrackScroll } from 'hooks/useTrackScroll';
 import { buildTimelineEntries, getEntryKind, countByKind } from './buildEntries';
 import { FILTER_CHIPS } from './entryMeta';
+import { useCompareSelection } from './useCompareSelection';
+import CompareRuns from './CompareRuns/index';
+import CompareDiff from './CompareDiff/index';
+
+const toCompareEntry = (entry) => ({
+  ...entry,
+  requestSent: entry.data?.request,
+  response: entry.data?.response
+});
 
 const getEffectiveAuthSource = (collection, item) => {
   const authMode = item.draft ? get(item, 'draft.request.auth.mode') : get(item, 'request.auth.mode');
@@ -66,6 +75,17 @@ const Timeline = ({ collection, item }) => {
     [collection?.timeline, item.uid, authSource]
   );
   const counts = useMemo(() => countByKind(entries), [entries]);
+  const runEntries = useMemo(() => entries.filter((entry) => entry.type === 'request' && !isGrpcRequest), [entries, isGrpcRequest]);
+  const compareSelection = useCompareSelection(runEntries);
+  const [compared, setCompared] = useState(null);
+
+  const openComparison = (entryA, entryB) => setCompared([toCompareEntry(entryA), toCompareEntry(entryB)]);
+  const openSelected = () => {
+    const [entryA, entryB] = compareSelection.selectedEntries;
+    openComparison(entryA, entryB);
+  };
+  const candidatesFor = (entry) =>
+    runEntries.filter((other) => other !== entry && other.itemUid === entry.itemUid);
 
   const visibleChips = FILTER_CHIPS.filter((chip) => chip.id === 'all' || counts[chip.id] > 0);
   const hasOtherKinds = counts.pre > 0 || counts.post > 0 || counts.oauth > 0;
@@ -82,6 +102,10 @@ const Timeline = ({ collection, item }) => {
       className="pb-4 w-full flex flex-grow flex-col"
       ref={wrapperRef}
     >
+      {runEntries.length > 1 && (
+        <CompareRuns canCompare={compareSelection.canCompare} reason={compareSelection.reason} onCompare={openSelected} />
+      )}
+
       {showFilterBar && (
         <div className="timeline-filter-bar" data-testid="timeline-filter-bar">
           {visibleChips.map((chip) => (
@@ -133,6 +157,16 @@ const Timeline = ({ collection, item }) => {
                   item={item}
                   collection={collection}
                   source="main"
+                  selection={{
+                    checked: compareSelection.isSelected(entry),
+                    onToggle: () => compareSelection.toggle(entry)
+                  }}
+                  menu={{
+                    canCompareSelected: compareSelection.canCompare,
+                    onCompareSelected: openSelected,
+                    candidates: candidatesFor(entry),
+                    onCompareWith: (candidate) => openComparison(entry, candidate)
+                  }}
                 />
               </div>
             );
@@ -175,6 +209,10 @@ const Timeline = ({ collection, item }) => {
           return null;
         })}
       </div>
+
+      {compared && (
+        <CompareDiff entryA={compared[0]} entryB={compared[1]} onClose={() => setCompared(null)} />
+      )}
     </StyledWrapper>
   );
 };

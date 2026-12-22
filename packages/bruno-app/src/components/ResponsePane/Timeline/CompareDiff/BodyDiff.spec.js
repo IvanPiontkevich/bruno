@@ -1,0 +1,64 @@
+import '@testing-library/jest-dom';
+import { render, fireEvent } from '@testing-library/react';
+import BodyDiff, { ignoreWhitespaceChanges } from './BodyDiff';
+
+const textRow = (status, text) => ({
+  group: 'responseBody',
+  kind: 'text',
+  status,
+  valueA: status === 'added' ? '' : text,
+  valueB: status === 'removed' ? '' : text
+});
+
+const rows = [textRow('same', 'keep'), textRow('removed', 'old line'), textRow('added', 'new line')];
+
+describe('Compare BodyDiff', () => {
+  it('S1/AC-3 renders side-by-side cells with the status of each line', () => {
+    const { getAllByTestId } = render(
+      <BodyDiff requestRows={[]} responseRows={rows} layout="side" swapped={false} onlyChanges={false} ignoreWhitespace={false} />
+    );
+    expect(getAllByTestId('compare-body-line')).toHaveLength(3);
+    expect(getAllByTestId('compare-body-line')[1].textContent).toContain('old line');
+  });
+
+  it('S1/AC-3 renders inline with signed lines', () => {
+    const { container } = render(
+      <BodyDiff requestRows={[]} responseRows={rows} layout="inline" swapped={false} onlyChanges={false} ignoreWhitespace={false} />
+    );
+    expect(container.querySelector('.compare-body-inline').textContent).toContain('-old line');
+    expect(container.querySelector('.compare-body-inline').textContent).toContain('+new line');
+  });
+
+  it('S1/AC-3 hides unchanged lines with Show only changes', () => {
+    const { getAllByTestId } = render(
+      <BodyDiff requestRows={[]} responseRows={rows} layout="side" swapped={false} onlyChanges ignoreWhitespace={false} />
+    );
+    expect(getAllByTestId('compare-body-line')).toHaveLength(2);
+  });
+
+  it('S1/AC-4 shows masked body values from the diff model', () => {
+    const masked = [{ group: 'body', name: 'body', status: 'not compared', valueA: '<redacted>', valueB: '<redacted>' }];
+    const { container } = render(
+      <BodyDiff requestRows={masked} responseRows={[]} layout="side" swapped={false} onlyChanges={false} ignoreWhitespace={false} />
+    );
+    expect(container.textContent).toContain('<redacted>');
+  });
+
+  it('S1/AC-3 pairs a removed and an added line that differ only in whitespace when ignoring whitespace', () => {
+    const paired = ignoreWhitespaceChanges([
+      { group: 'responseBody', kind: 'text', status: 'removed', valueA: 'a  b', valueB: '' },
+      { group: 'responseBody', kind: 'text', status: 'added', valueA: '', valueB: 'a b' }
+    ]);
+    expect(paired).toHaveLength(1);
+    expect(paired[0].status).toBe('same');
+  });
+
+  it('S1/AC-3 moves between changes with the n and p keys', () => {
+    const { getByTestId } = render(
+      <BodyDiff requestRows={[]} responseRows={rows} layout="side" swapped={false} onlyChanges={false} ignoreWhitespace={false} />
+    );
+    expect(getByTestId('compare-change-position')).toHaveTextContent('1 of 2');
+    fireEvent.keyDown(getByTestId('compare-body'), { key: 'n' });
+    expect(getByTestId('compare-change-position')).toHaveTextContent('2 of 2');
+  });
+});

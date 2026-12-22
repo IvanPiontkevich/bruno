@@ -280,6 +280,43 @@ const StyledWrapper = styled.div`
     color: ${(props) => props.theme.text};
   }
 
+  .tl-row-wrap.is-selected .tl-row {
+    background: ${(props) => rgba(props.theme.text, 0.06)};
+  }
+  .tl-select-run {
+    margin-right: 6px;
+  }
+  .tl-col-menu {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0 6px;
+  }
+  .tl-row-wrap {
+    position: relative;
+  }
+  .tl-row-menu {
+    position: absolute;
+    right: 8px;
+    top: 100%;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    min-width: 180px;
+    padding: 4px;
+    border-radius: 4px;
+    background: ${(props) => props.theme.bg2 || props.theme.text};
+  }
+  .tl-row-menu button {
+    text-align: left;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .tl-row-menu button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   .tl-empty {
     color: ${(props) => props.theme.colors.text.muted};
     font-size: 12px;

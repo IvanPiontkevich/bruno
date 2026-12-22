@@ -1,0 +1,43 @@
+import '@testing-library/jest-dom';
+import { render } from '@testing-library/react';
+import RequestSection from './RequestSection';
+import { compareEntries } from 'utils/compare/compareEntries';
+
+const run = (headers, url = 'https://x.test/api?page=1') => ({
+  type: 'request',
+  requestSent: { url, method: 'GET', headers: { Authorization: headers } },
+  response: { status: 200, headers: {}, data: '' }
+});
+
+describe('Compare RequestSection', () => {
+  it('S1/AC-2 counts a changed query parameter once and shows it as changed', () => {
+    const result = compareEntries(
+      { ...run('a'), requestSent: { url: 'https://x.test/api?page=1', method: 'GET', headers: {} } },
+      { ...run('a'), requestSent: { url: 'https://x.test/api?page=2', method: 'GET', headers: {} } }
+    );
+    const { getAllByTestId, getByTestId } = render(<RequestSection rows={result.request} swapped={false} onlyChanges />);
+    expect(getAllByTestId('compare-row')).toHaveLength(1);
+    expect(getByTestId('compare-row')).toHaveAttribute('data-status', 'changed');
+    expect(result.requestChanges).toBe(1);
+  });
+
+  it('S1/AC-4 shows two different Authorization values as changed without their raw values in the DOM', () => {
+    const result = compareEntries(run('Bearer secret-one'), run('Bearer secret-two'));
+    const { getByTestId, container } = render(<RequestSection rows={result.request} swapped={false} onlyChanges />);
+    expect(getByTestId('compare-row')).toHaveAttribute('data-status', 'changed');
+    expect(container.textContent).not.toContain('secret-one');
+    expect(container.textContent).not.toContain('secret-two');
+  });
+
+  it('S1/AC-2 swaps the A and B values when swapped', () => {
+    const rows = [{ group: 'url', name: 'url', status: 'changed', valueA: 'a', valueB: 'b' }];
+    const { getByTestId } = render(<RequestSection rows={rows} swapped onlyChanges={false} />);
+    expect(getByTestId('compare-row-a')).toHaveTextContent('b');
+    expect(getByTestId('compare-row-b')).toHaveTextContent('a');
+  });
+
+  it('S1/AC-2 shows a no-difference message when nothing changed', () => {
+    const { getByText } = render(<RequestSection rows={[]} swapped={false} onlyChanges={false} />);
+    expect(getByText('No differences found')).toBeInTheDocument();
+  });
+});

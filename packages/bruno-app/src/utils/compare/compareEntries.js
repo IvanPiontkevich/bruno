@@ -67,6 +67,11 @@ const bodyRows = (group, bodyA, bodyB) => {
     if (body.mode === 'json' && !body.valid) notices.push({ kind: 'invalidJson', group, side });
   });
 
+  if (bodyA.mode === 'redacted' || bodyB.mode === 'redacted') {
+    const row = { group, name: 'body', maskName: 'body', status: 'not compared', valueA: bodyText(bodyA), valueB: bodyText(bodyB) };
+    return { rows: [row], notices };
+  }
+
   if (bodyA.mode === 'binary' || bodyB.mode === 'binary') {
     const { status, sizeA, sizeB, hashA, hashB } = compareBinary(bodyText(bodyA), bodyText(bodyB));
     const row = { group, name: 'file', maskName: 'file', status, valueA: `${sizeA} bytes, hash ${hashA}`, valueB: `${sizeB} bytes, hash ${hashB}` };
@@ -124,6 +129,9 @@ const failedRunNotices = (rawA, rawB) => [
 const countChanges = (rows) => rows.filter((row) => row.status !== 'same').length;
 
 export const compareEntries = (entryA, entryB, secrets = []) => {
+  if (!entryA || !entryB) {
+    return { request: [], response: [], requestChanges: 0, responseChanges: 0, notices: [{ kind: 'deleted' }] };
+  }
   const rawRequestA = toRawRequest(entryA.requestSent);
   const rawRequestB = toRawRequest(entryB.requestSent);
   const rawResponseA = toRawResponse(entryA.response);

@@ -61,8 +61,11 @@ const parseMultipartParts = (text, contentType) => {
     });
 };
 
+export const REDACTED_BODY = '<request body redacted>';
+
 export const parseBody = (data, fullContentType = '') => {
   if (data === null || data === undefined || data === '') return { mode: 'none' };
+  if (data === REDACTED_BODY) return { mode: 'redacted', text: data };
   const type = mediaType(fullContentType);
   if (type.includes('x-www-form-urlencoded')) {
     const pairs = typeof data === 'string'

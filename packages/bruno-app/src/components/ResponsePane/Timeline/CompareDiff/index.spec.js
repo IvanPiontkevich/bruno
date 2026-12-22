@@ -1,0 +1,49 @@
+import { ThemeProvider } from 'styled-components';
+import '@testing-library/jest-dom';
+import { render, fireEvent } from '@testing-library/react';
+import CompareDiff from './index';
+
+const theme = {
+  text: '#343434',
+  textLink: '#546de5',
+  primary: { solid: '#546de5' },
+  font: { size: { xs: '0.6875rem', sm: '0.75rem', base: '0.8125rem', md: '0.875rem' } },
+  border: { radius: { sm: '2px', base: '3px', md: '4px', lg: '6px' }, border0: '#efefef', border1: '#efefef', border2: '#cccccc' },
+  input: { bg: '#ffffff', border: '#cccccc', focusBorder: '#8b8b8b' },
+  modal: { title: { color: '#343434', bg: '#f8f8f8' }, body: { bg: '#ffffff', color: '#343434' }, backdrop: { opacity: 0.5 } },
+  button2: { color: { primary: { bg: '#546de5', text: '#ffffff', border: '#546de5' }, secondary: { bg: '#f1f1f1', text: '#343434', border: '#cccccc' } } }
+};
+
+const run = (timestamp, body) => ({
+  type: 'request',
+  timestamp,
+  data: { request: { method: 'GET' } },
+  requestSent: { url: 'https://x.test/api', method: 'GET', headers: {} },
+  response: { status: 200, headers: { 'content-type': 'application/json' }, data: body, duration: 10, size: 10 }
+});
+
+describe('Compare CompareDiff modal', () => {
+  it('S1/AC-2 shows the summary with the change counts', () => {
+    const { getByTestId } = render(
+      <ThemeProvider theme={theme}><CompareDiff entryA={run(1, '{"a":1}')} entryB={run(2, '{"a":2}')} onClose={() => {}} /></ThemeProvider>
+    );
+    expect(getByTestId('compare-summary')).toHaveTextContent('Request: 0 changes, Response: 1 changes');
+  });
+
+  it('S1/AC-2 shows No differences found for identical runs', () => {
+    const { getByTestId } = render(
+      <ThemeProvider theme={theme}><CompareDiff entryA={run(1, 'same')} entryB={run(2, 'same')} onClose={() => {}} /></ThemeProvider>
+    );
+    expect(getByTestId('compare-summary')).toHaveTextContent('No differences found');
+  });
+
+  it('S1/AC-2 swaps the A and B labels', () => {
+    const { getByTestId } = render(
+      <ThemeProvider theme={theme}><CompareDiff entryA={run(1, 'x')} entryB={run(2, 'y')} onClose={() => {}} /></ThemeProvider>
+    );
+    const left = getByTestId('compare-label-left').textContent;
+    fireEvent.click(getByTestId('compare-swap'));
+    expect(getByTestId('compare-label-left').textContent).not.toBe(left);
+    expect(getByTestId('compare-label-left').textContent.startsWith('B:')).toBe(true);
+  });
+});

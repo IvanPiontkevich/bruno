@@ -20,7 +20,7 @@ The request History SHALL let the user select HTTP runs with checkboxes or Ctrl/
 - **THEN** the Diff view opens directly for those two runs
 
 ### Requirement: display controls, A/B labels and swap
-The Diff view SHALL show the body in side-by-side or inline mode, SHALL offer "Show only changes" and "Ignore whitespace", and SHALL offer Next and Previous change navigation with keyboard shortcuts. The two runs SHALL be labelled A (older) and B (newer) by default, and an A/B swap SHALL exchange the two sides. These controls are BA functional requirements FR-6, FR-7 and BR-2; they are not acceptance criteria.
+The Diff view SHALL show the body side-by-side or inline, with "Show only changes", "Ignore whitespace" and Next and Previous change navigation by keyboard. The two runs SHALL be labelled A (older) and B (newer), and an A/B swap SHALL exchange the two sides. No shortcut opens the Diff view or runs Compare Runs in this release.
 
 #### Scenario: display mode and filters
 - **WHEN** the user switches between side-by-side and inline, or turns on "Show only changes"
@@ -31,7 +31,7 @@ The Diff view SHALL show the body in side-by-side or inline mode, SHALL offer "S
 - **THEN** the two sides exchange their positions and the summary counts stay the same
 
 ### Requirement: request and response differences in the Diff view
-The Diff view SHALL open as a modal with a summary header giving the number of changes per section, or "No differences found". The Request section SHALL show differences in method, URL, query parameters, headers and body. The Response section SHALL show differences in status code, headers and body, and in response time and size.
+The Diff view SHALL open as a modal with a summary of changes per section, or "No differences found". The Request section SHALL show differences in method, URL, query parameters, headers and body; the Response section in status code, headers, body, response time and size. Header names match case-insensitively and values case-sensitively. Query parameters are compared as an ordered list, so a repeated key is compared occurrence by occurrence.
 
 #### Scenario: S1/AC-2 changed query parameter and JSON field are highlighted
 - **GIVEN** two runs of the same request, where one query parameter and one JSON response field value differ
@@ -46,8 +46,18 @@ The Diff view SHALL open as a modal with a summary header giving the number of c
 - **WHEN** the two runs have no differences in any section
 - **THEN** the summary shows "No differences found" and both runs can still be inspected
 
+#### Scenario: BR-4 header names match case-insensitively, values do not
+- **GIVEN** two runs whose headers differ only in the case of a name (`Content-Type` and `content-type`) or only in the case of a value
+- **WHEN** the user compares them
+- **THEN** a name that differs only in case is not a change, and a value that differs only in case is a change
+
+#### Scenario: repeated query parameter
+- **GIVEN** one run with the query parameters `tag=a&tag=b` and the other with `tag=b&tag=a`
+- **WHEN** the user compares the Request section
+- **THEN** the two occurrences of `tag` are compared in order and each changed occurrence is highlighted
+
 ### Requirement: JSON structural comparison
-JSON response bodies SHALL be compared structurally. Object key order SHALL be ignored, and array element order SHALL be significant. Each change SHALL be reported with its JSON path, such as `$.data.items[2].price`. XML, HTML and plain text bodies SHALL be compared with a line-based text diff, and binary or unsupported content SHALL show only "identical" or "differs" with its size and hash.
+JSON response bodies of up to 5 MB SHALL be compared structurally. Object key order SHALL be ignored, and array element order SHALL be significant. Each change SHALL be reported with its JSON path, such as `$.data.items[2].price`. XML, HTML and plain text bodies SHALL be compared with a line-based text diff, and binary or unsupported content SHALL show only "identical" or "differs" with its size and hash.
 
 #### Scenario: S1/AC-3 key order does not cause a difference
 - **GIVEN** two runs whose JSON responses hold the same data with a different key order
@@ -63,16 +73,29 @@ JSON response bodies SHALL be compared structurally. Object key order SHALL be i
 - **WHEN** a body is XML, HTML or plain text, or is binary
 - **THEN** text bodies show a line-based diff, and binary bodies show "identical" or "differs" with size and hash and no content diff
 
+#### Scenario: EC-2 JSON in one run and HTML in the other
+- **GIVEN** run A returns a JSON body and run B returns an HTML body
+- **WHEN** the user compares them
+- **THEN** the bodies are shown as a line-based text diff, and the Content-Type header change is highlighted in the Response section
+
 ### Requirement: sensitive values masked in the diff
-Sensitive values SHALL be masked before any value is rendered in the Diff view. A masked value that differs between the two runs SHALL be marked as changed without revealing either value. The name rules SHALL be the same rules the AI context uses, shared from the browser-safe package.
+Sensitive values SHALL be masked before any value is rendered in the Diff view. Change status SHALL be computed on the raw values of both runs; masking applies only to the values shown. A masked value that differs between the two runs SHALL be marked as changed without revealing either value. The name rules SHALL be the same rules the AI context uses, shared from the browser-safe package.
 
 #### Scenario: S1/AC-4 Authorization header change is marked without values
 - **GIVEN** two runs with different Authorization header values
 - **WHEN** the user compares them
 - **THEN** the Authorization header is marked as changed, and neither value is shown
 
+### Requirement: secret values and body keys masked in the diff
+Keys of JSON bodies that match the sensitive name rules, such as `access_token`, SHALL be masked wherever their values appear in a body. The value of an enabled secret environment variable, global or collection, SHALL be masked wherever it occurs in the diff. An empty value, or a secret value shorter than 4 characters after trimming, SHALL NOT be value-masked, because it would match too much; name rules still apply to it.
+
+#### Scenario: S1/AC-4 sensitive JSON key in a body is masked
+- **GIVEN** two runs whose JSON responses hold different `access_token` values
+- **WHEN** the user compares them
+- **THEN** the `access_token` field is marked as changed at its JSON path, and neither token value is shown
+
 #### Scenario: S1/AC-4 secret variable value is masked in a body
-- **GIVEN** a run whose response body contains the current value of an enabled secret environment variable
+- **GIVEN** a run whose response body contains the current value of an enabled secret environment variable, collection or global
 - **WHEN** the Diff view renders the body
 - **THEN** that value is shown masked
 
@@ -80,6 +103,11 @@ Sensitive values SHALL be masked before any value is rendered in the Diff view. 
 - **GIVEN** a run whose URL holds a sensitive query parameter such as `api_key`
 - **WHEN** the Diff view renders the URL and the query parameters
 - **THEN** the parameter value is shown masked
+
+#### Scenario: S1/AC-4 empty or very short secret value is not value-masked
+- **GIVEN** an enabled secret variable whose value is empty or has fewer than 4 characters
+- **WHEN** the Diff view renders a body that contains that text
+- **THEN** the text is not masked by value, and the name rules still apply
 
 ### Requirement: failed and empty runs in the diff
 When one of the two runs failed before a response arrived (timeout, network error, cancelled), the request diff SHALL be shown normally, and the Response section SHALL show the error details of the failed run next to the response of the other run. A run without a request key SHALL remain selectable through its item and timestamp.
@@ -95,7 +123,7 @@ When one of the two runs failed before a response arrived (timeout, network erro
 - **THEN** the Compare Runs action is enabled and the comparison opens
 
 ### Requirement: large payloads in the diff
-A full body diff SHALL be computed for bodies up to 5 MB, off the main thread, with a progress indicator while it runs, and the UI SHALL stay responsive. Above 5 MB only a truncated diff SHALL be shown, with a warning that names the limit.
+A full structural or text body diff SHALL be computed for bodies up to 5 MB, off the main thread, with a progress indicator while it runs, and the UI SHALL stay responsive. Above 5 MB only a truncated line-based text diff SHALL be shown, whatever the content type, with a warning that names the limit, because a truncated JSON body cannot be parsed and so is never compared structurally.
 
 #### Scenario: S1/AC-6 progress indicator while a 5 MB body is diffed
 - **GIVEN** two runs whose response bodies are about 5 MB each
@@ -103,9 +131,9 @@ A full body diff SHALL be computed for bodies up to 5 MB, off the main thread, w
 - **THEN** a progress indicator is shown while the diff is computed, and the rest of the application stays responsive
 
 #### Scenario: S1/AC-6 body above 5 MB is truncated with a warning
-- **GIVEN** a response body larger than 5 MB
+- **GIVEN** a JSON response body larger than 5 MB
 - **WHEN** the user compares it
-- **THEN** only the first part of the diff is shown, with a warning that the response is too large to compare in full
+- **THEN** only the first part of a line-based text diff is shown, with a warning that the response is too large to compare in full, and no structural JSON diff is attempted
 
 ### Requirement: local and read-only comparison
 The comparison SHALL be computed locally in the application. No history data SHALL be sent to any service, no diff result SHALL be stored, and the Diff view SHALL NOT change, delete or re-run any history entry.

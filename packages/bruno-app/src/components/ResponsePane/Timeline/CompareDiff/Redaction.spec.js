@@ -62,4 +62,20 @@ describe('Compare Redaction', () => {
     expect(container.textContent).not.toContain('tok-one');
     expect(container.textContent).not.toContain('tok-two');
   });
+
+  it('S1/AC-4 marks a form password field as changed by name without its values', () => {
+    const formRun = (timestamp, data) => ({
+      ...run(timestamp, ''),
+      requestSent: { url: 'https://x.test/api', method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, data }
+    });
+    const { container } = render(
+      <ThemeProvider theme={theme}><CompareDiff entryA={formRun(1, 'password=pw-one')} entryB={formRun(2, 'password=pw-two')} secrets={[]} onClose={() => {}} /></ThemeProvider>
+    );
+    expect(container.textContent).toContain('password');
+    const passwordLine = Array.from(container.querySelectorAll('[data-testid="compare-body-line"]'))
+      .find((line) => line.textContent.includes('password'));
+    expect(passwordLine).toHaveAttribute('data-change-index');
+    expect(container.textContent).not.toContain('pw-one');
+    expect(container.textContent).not.toContain('pw-two');
+  });
 });

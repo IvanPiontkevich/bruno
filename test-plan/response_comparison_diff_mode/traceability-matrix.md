@@ -1,8 +1,8 @@
 # Traceability matrix
 
-Story: response_comparison_diff_mode (issue: https://github.com/IvanPiontkevich/bruno/issues/1, merge request: https://github.com/IvanPiontkevich/bruno/pull/2, specification: openspec/changes/archive/2026-12-23-response-comparison-diff-mode/specs/request-history-compare/spec.md)
+Story: response_comparison_diff_mode (issue: https://github.com/IvanPiontkevich/bruno/issues/1, merge request: https://github.com/IvanPiontkevich/bruno/pull/2, specification: openspec/changes/archive/2026-12-23-response-comparison-diff-mode)
 Spec at: 9262acf323eef84cdb3f8399d1f0de5f411737cd
-Test cases pass: 1
+Test cases pass: 2
 
 ## Matrix
 

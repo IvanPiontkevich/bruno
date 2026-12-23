@@ -3,7 +3,7 @@
 Status: draft
 Story: response_comparison_diff_mode
 Spec at: 9262acf323eef84cdb3f8399d1f0de5f411737cd
-Test cases pass: 1
+Test cases pass: 2
 
 ## Scope
 
@@ -53,7 +53,7 @@ Acceptance criteria AC-001, AC-002, AC-003, AC-004, AC-005, AC-006, AC-007, AC-0
 
 | Level | Tool | Repository | Tooling | P1 | P2 | P3 | Total | Not runnable now | Reuse | Update | New |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| UI | Jest (DOM, jsdom) with @testing-library/react | bruno | established | 16 | 16 | 0 | 32 | 0 | 4 | 10 | 18 |
+| UI | Jest (DOM, jsdom) with @testing-library/react | bruno | established | 16 | 16 | 0 | 32 | 0 | 5 | 9 | 18 |
 | E2E | Playwright (Electron) | bruno | established | 0 | 4 | 0 | 4 | 0 | 0 | 0 | 4 |
 
 ## Approach
@@ -79,7 +79,8 @@ Acceptance criteria AC-001, AC-002, AC-003, AC-004, AC-005, AC-006, AC-007, AC-0
 
 ## Assumptions
 
-- none
+- TC-005: Assumed: "Ignore whitespace" hides differences that are only whitespace (the label's meaning; the specification has no line for it)
+- TC-036: Assumed: the specification gives no number for "does not slow"; the case checks that the Diff view opens with 1000 runs in the Timeline, and no timing is measured
 
 ## Risks
 

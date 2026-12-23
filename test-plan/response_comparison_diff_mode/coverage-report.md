@@ -2,7 +2,7 @@
 
 Story: response_comparison_diff_mode
 Spec at: 9262acf323eef84cdb3f8399d1f0de5f411737cd
-Test cases pass: 1
+Test cases pass: 2
 
 ## Coverage
 
@@ -20,7 +20,7 @@ Test cases pass: 1
 | Level | P1 | P2 | P3 | Total | Not runnable now | Reuse | Update | New |
 |---|---|---|---|---|---|---|---|---|
 | E2E | 0 | 4 | 0 | 4 | 0 | 0 | 0 | 4 |
-| UI | 16 | 16 | 0 | 32 | 0 | 4 | 10 | 18 |
+| UI | 16 | 16 | 0 | 32 | 0 | 5 | 9 | 18 |
 
 ## Checks
 
@@ -33,14 +33,13 @@ Acceptance criteria count: matches
 Existing tests not found: 0
 Existing tests not in the form repository:path::title: 0
 Sources problems: 0
-Sources notes: 7
+Sources notes: 6
 - TC-001: "Compare Runs" is not in the files given
 - TC-002: "Compare Runs" is not in the files given
 - TC-003: "Only runs of the same request can be compared." is not in the files given
 - TC-010: "tag" is not in the files given
 - TC-010: "tag" is not in the files given
 - TC-018: "Authorization" is not in the files given
-- TC-028: "Cancelled" is not in the files given
 Test check fixed: 0
 Test check notes: 0
 ID changes: 0

@@ -89,6 +89,19 @@ describe('Compare Notice', () => {
     expect(getByTestId('compare-notice-largeBody')).toHaveTextContent('showing a text diff of the first part only, with no structural JSON diff.');
   });
 
+  it('An invalid JSON body falls back to a text diff without an error, and a diff failure does not crash the view', () => {
+    const { getByTestId, container } = render(
+      <ThemeProvider theme={theme}>
+        <CompareDiff entryA={run(1, '{bad json')} entryB={run(2, { ok: true })} onClose={() => {}} />
+      </ThemeProvider>
+    );
+    expect(getByTestId('compare-notice-invalidJson')).toHaveTextContent('Run A body is declared as JSON but cannot be parsed: shown as a text diff.');
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    expect(getByTestId('compare-diff')).toBeInTheDocument();
+    expect(container).toHaveTextContent('{bad json');
+    expect(container).toHaveTextContent('"ok": true');
+  });
+
   it('renders nothing without notices', () => {
     const { container } = render(<Notice notices={[]} />);
     expect(container).toBeEmptyDOMElement();

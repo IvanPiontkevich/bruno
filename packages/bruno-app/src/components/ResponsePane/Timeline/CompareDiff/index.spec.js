@@ -46,9 +46,12 @@ describe('Compare CompareDiff modal', () => {
       <ThemeProvider theme={theme}><CompareDiff entryA={run(1, 'x')} entryB={run(2, 'y')} onClose={() => {}} /></ThemeProvider>
     );
     const left = getByTestId('compare-label-left').textContent;
+    const summaryBefore = getByTestId('compare-summary').textContent;
     fireEvent.click(getByTestId('compare-swap'));
     expect(getByTestId('compare-label-left').textContent).not.toBe(left);
     expect(getByTestId('compare-label-left').textContent.startsWith('B:')).toBe(true);
+    expect(getByTestId('compare-label-right').textContent.startsWith('A:')).toBe(true);
+    expect(getByTestId('compare-summary').textContent).toBe(summaryBefore);
   });
 
   it('S1/AC-4 masks a secret value in a body', () => {

@@ -39,6 +39,8 @@ describe('Compare CompareDiff modal', () => {
       <ThemeProvider theme={theme}><CompareDiff entryA={run(1, 'same')} entryB={run(2, 'same')} onClose={() => {}} /></ThemeProvider>
     );
     expect(getByTestId('compare-summary')).toHaveTextContent('No differences found');
+    expect(getByTestId('compare-label-left').textContent.startsWith('A:')).toBe(true);
+    expect(getByTestId('compare-label-right').textContent.startsWith('B:')).toBe(true);
   });
 
   it('S1/AC-2 swaps the A and B labels', () => {

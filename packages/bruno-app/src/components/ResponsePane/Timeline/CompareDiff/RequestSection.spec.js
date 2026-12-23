@@ -21,6 +21,18 @@ describe('Compare RequestSection', () => {
     expect(result.requestChanges).toBe(1);
   });
 
+  it('S1/AC-2 highlights a changed query parameter row and leaves the unchanged row unhighlighted', () => {
+    const result = compareEntries(
+      { ...run('a'), requestSent: { url: 'https://x.test/api?tag=a&page=1', method: 'GET', headers: {} } },
+      { ...run('a'), requestSent: { url: 'https://x.test/api?tag=b&page=1', method: 'GET', headers: {} } }
+    );
+    const { getAllByTestId } = render(<RequestSection rows={result.request} swapped={false} onlyChanges={false} />);
+    const tagRow = getAllByTestId('compare-row').find((row) => row.textContent.includes('tag'));
+    const pageRow = getAllByTestId('compare-row').find((row) => row.textContent.includes('page'));
+    expect(tagRow).toHaveAttribute('data-status', 'changed');
+    expect(pageRow).not.toHaveAttribute('data-status', 'changed');
+  });
+
   it('S1/AC-4 shows two different Authorization values as changed without their raw values in the DOM', () => {
     const result = compareEntries(run('Bearer secret-one'), run('Bearer secret-two'));
     const { getByTestId, container } = render(<RequestSection rows={result.request} swapped={false} onlyChanges />);

@@ -1,6 +1,6 @@
 # Test plan: Response Comparison (Diff Mode)
 
-Status: draft
+Status: approved
 Story: response_comparison_diff_mode
 Spec at: 9262acf323eef84cdb3f8399d1f0de5f411737cd
 Test cases pass: 2
@@ -86,3 +86,19 @@ Acceptance criteria AC-001, AC-002, AC-003, AC-004, AC-005, AC-006, AC-007, AC-0
 
 - RISK-001 (analytics events) is blocked: no code to test.
 - RISK-002 (performance on large bodies) is covered by TC-033, TC-034, TC-035, TC-036 on the E2E level.
+
+## Final status
+
+- Decision: approved
+- Reason: the specification is unchanged since 9262acf (no diff on the archived change). The plan has 36 test cases, 0 unexplained gaps, 0 existing tests missing, 0 Spec ID problems and 0 ID changes; the traceability and coverage checks pass. The two open questions are for review and do not block.
+- Open questions for review: 2
+- Disputed P1 cases: TC-005 (Q1)
+
+## Questions for review
+
+- Q1: Is "Ignore whitespace" meant to hide whitespace-only differences? The specification has no line for it; the plan follows the label's meaning (CompareDiff/index.js:60). Default taken: yes. Cases: TC-005 (P1)
+- Q2: What counts as "does not slow the timeline" for 1000 runs? The specification gives no number. Default taken: the Diff view opens with 1000 runs in the Timeline and no timing is measured. Cases: TC-036 (P2)
+
+## Open findings
+
+- Coverage check "Sources notes: 6": quoted terms not found in the given files for TC-001, TC-002, TC-003, TC-010 ("tag") and TC-018 ("Authorization"). Does not block.

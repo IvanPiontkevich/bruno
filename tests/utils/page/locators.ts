@@ -35,6 +35,7 @@ import { buildResponseExampleLocators } from './response-example';
 import { buildGraphqlQueryBuilderLocators } from './graphql/query-builder';
 import { buildGraphqlVariablesLocators } from './graphql/variables';
 import { buildAuthLocators } from './auth';
+import { buildCompareDiffLocators } from './compare-diff';
 
 export type PresetRequestType = 'http' | 'graphql' | 'grpc' | 'ws';
 
@@ -231,6 +232,7 @@ export const buildCommonLocators = (page: Page) => ({
     addToError: (popup: Locator) => popup.getByTestId('var-info-add-to-error')
   },
   auth: buildAuthLocators(page),
+  compareDiff: buildCompareDiffLocators(page),
   presets: {
     requestType: (type: PresetRequestType) =>
       page.getByTestId(`presets-request-type-${type}`),

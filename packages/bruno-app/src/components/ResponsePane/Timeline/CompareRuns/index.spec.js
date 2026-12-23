@@ -26,6 +26,7 @@ describe('Timeline CompareRuns', () => {
 
   it('S1/AC-1 shows that runs of different requests cannot be compared', () => {
     const { getByTestId } = render(<CompareRuns canCompare={false} onCompare={() => {}} reason="different" />);
+    expect(getByTestId('timeline-compare-runs')).toBeDisabled();
     expect(getByTestId('timeline-compare-notice')).toHaveTextContent('Only runs of the same request can be compared');
   });
 });

@@ -1,13 +1,32 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import useOnClickOutside from 'hooks/useOnClickOutside';
 import { SELECTION_HINT } from '../../CompareRuns/index';
 
 const runLabel = (entry) => `${entry.data?.request?.method || ''} ${new Date(entry.timestamp).toLocaleTimeString()}`.trim();
 
-const RowMenu = ({ canCompareSelected, onCompareSelected, candidates, onCompareWith, onClose }) => {
+const RowMenu = ({ canCompareSelected, onCompareSelected, candidates, onCompareWith, onClose, triggerRef }) => {
   const [showCandidates, setShowCandidates] = useState(false);
+  const menuRef = useRef(null);
+
+  // The trigger toggles the menu itself; closing on its mousedown would reopen the menu on click
+  useOnClickOutside(menuRef, (event) => {
+    if (!triggerRef.current.contains(event.target)) onClose();
+  });
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      triggerRef.current.focus();
+      onClose();
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [onClose, triggerRef]);
 
   return (
-    <div className="tl-row-menu" role="menu" data-testid="timeline-row-menu" onClick={(ev) => ev.stopPropagation()}>
+    <div ref={menuRef} className="tl-row-menu" role="menu" data-testid="timeline-row-menu" onClick={(ev) => ev.stopPropagation()}>
       <button
         type="button"
         role="menuitem"

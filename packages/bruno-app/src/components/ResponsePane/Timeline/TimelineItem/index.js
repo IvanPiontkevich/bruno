@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { IconChevronDown, IconChevronRight } from '@tabler/icons';
 import Method from './Common/Method/index';
@@ -42,6 +42,7 @@ const TimelineItem = ({
   menu
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuTriggerRef = useRef(null);
   const dispatch = useDispatch();
   const [isExpanded, _toggleExpand] = usePersistedState({
     key: `timeline-${timestamp}`,
@@ -184,6 +185,7 @@ const TimelineItem = ({
           )}
           {menu && (
             <button
+              ref={menuTriggerRef}
               type="button"
               className="tl-col-menu"
               aria-label="Run actions"
@@ -206,6 +208,7 @@ const TimelineItem = ({
             candidates={menu.candidates}
             onCompareWith={menu.onCompareWith}
             onClose={() => setMenuOpen(false)}
+            triggerRef={menuTriggerRef}
           />
         )}
 

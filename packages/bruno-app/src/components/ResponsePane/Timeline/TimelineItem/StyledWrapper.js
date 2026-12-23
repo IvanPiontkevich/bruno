@@ -8,8 +8,9 @@ const StyledWrapper = styled.div`
 
   .tl-row {
     display: grid;
-    /* Badge and time use fixed widths so they line up across rows. */
-    grid-template-columns: 14px auto 50px minmax(0, 1fr) 96px 100px;
+    /* Every cell has an explicit column, and the badge, time and menu have fixed widths,
+       so rows with and without the checkbox and menu line up. */
+    grid-template-columns: 14px 14px auto 50px minmax(0, 1fr) 96px 100px 24px;
     column-gap: 10px;
     align-items: center;
     cursor: pointer;
@@ -33,7 +34,12 @@ const StyledWrapper = styled.div`
     border-top: none;
   }
 
+  .tl-select-run {
+    grid-column: 1;
+    margin: 0;
+  }
   .tl-col-chev {
+    grid-column: 2;
     color: ${(props) => props.theme.colors.text.muted};
     opacity: 0.7;
     line-height: 0;
@@ -53,20 +59,30 @@ const StyledWrapper = styled.div`
     min-width: 0;
   }
 
+  .tl-col-status {
+    grid-column: 3;
+  }
   .tl-col-status .timeline-status {
     font-size: 11px;
   }
 
   .tl-col-method {
+    grid-column: 4;
     padding-right: 14px;
   }
 
   .tl-col-url {
+    grid-column: 5;
     color: ${(props) => props.theme.text};
     font-size: 13px;
   }
 
+  .tl-col-badge {
+    grid-column: 6;
+  }
+
   .tl-col-time {
+    grid-column: 7;
     color: ${(props) => props.theme.colors.text.muted};
     font-size: 11px;
     text-align: right;
@@ -283,14 +299,12 @@ const StyledWrapper = styled.div`
   .tl-row-wrap.is-selected .tl-row {
     background: ${(props) => rgba(props.theme.text, 0.06)};
   }
-  .tl-select-run {
-    margin-right: 6px;
-  }
   .tl-col-menu {
+    grid-column: 8;
     background: transparent;
     border: none;
     cursor: pointer;
-    padding: 0 6px;
+    padding: 0;
   }
   .tl-row-wrap {
     position: relative;
@@ -305,12 +319,17 @@ const StyledWrapper = styled.div`
     min-width: 180px;
     padding: 4px;
     border-radius: 4px;
-    background: ${(props) => props.theme.bg2 || props.theme.text};
+    background: ${(props) => props.theme.dropdown.bg};
+    color: ${(props) => props.theme.dropdown.color};
+    box-shadow: ${(props) => props.theme.dropdown.shadow};
   }
   .tl-row-menu button {
     text-align: left;
     padding: 4px 8px;
     cursor: pointer;
+  }
+  .tl-row-menu button:hover:not(:disabled) {
+    background: ${(props) => props.theme.dropdown.hoverBg};
   }
   .tl-row-menu button:disabled {
     opacity: 0.5;

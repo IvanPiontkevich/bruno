@@ -7,6 +7,7 @@ const theme = {
   bg2: '#111111',
   text: '#eeeeee',
   textLink: '#3399ff',
+  dropdown: { bg: '#111111', color: '#eeeeee', hoverBg: '#222222', shadow: 'none' },
   border: { border1: '#333333' },
   colors: { text: { muted: '#888888', green: '#22c55e', purple: '#a855f7', yellow: '#eab308' } },
   font: { size: { xs: '10px', sm: '12px', base: '14px' }, weight: '400' },

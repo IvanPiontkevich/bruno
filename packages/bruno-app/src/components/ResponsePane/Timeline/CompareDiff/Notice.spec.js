@@ -79,6 +79,16 @@ describe('Compare Notice', () => {
     expect(getByTestId('compare-diff')).toBeInTheDocument();
   });
 
+  it('S1/AC-6 compares a 6 MB body as text only and shows the large body notice', () => {
+    const large = 'x'.repeat(6 * 1024 * 1024);
+    const { getByTestId } = render(
+      <ThemeProvider theme={theme}>
+        <CompareDiff entryA={run(1, large)} entryB={run(2, 'x'.repeat(1024))} onClose={() => {}} />
+      </ThemeProvider>
+    );
+    expect(getByTestId('compare-notice-largeBody')).toHaveTextContent('showing a text diff of the first part only, with no structural JSON diff.');
+  });
+
   it('renders nothing without notices', () => {
     const { container } = render(<Notice notices={[]} />);
     expect(container).toBeEmptyDOMElement();

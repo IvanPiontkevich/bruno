@@ -54,6 +54,17 @@ describe('Compare RequestSection', () => {
     expect(methodRow.querySelector('[data-testid="compare-row-b"]')).toHaveTextContent('POST');
   });
 
+  it('A repeated query parameter is compared by its position among the same names', () => {
+    const result = compareEntries(
+      { ...run('a'), requestSent: { url: 'https://x.test/items?tag=a&tag=b', method: 'GET', headers: {} } },
+      { ...run('a'), requestSent: { url: 'https://x.test/items?tag=b&tag=a', method: 'GET', headers: {} } }
+    );
+    const { getAllByTestId } = render(<RequestSection rows={result.request} swapped={false} onlyChanges={false} />);
+    const tagRows = getAllByTestId('compare-row').filter((row) => row.textContent.includes('tag'));
+    expect(tagRows).toHaveLength(2);
+    tagRows.forEach((row) => expect(row).toHaveAttribute('data-status', 'changed'));
+  });
+
   it('header names are compared case-insensitively and header values are not', () => {
     const withHeaders = (headers) => ({
       ...run('a'),

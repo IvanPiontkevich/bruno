@@ -93,4 +93,18 @@ describe('Compare RequestSection', () => {
     const { getByText } = render(<RequestSection rows={[]} swapped={false} onlyChanges={false} />);
     expect(getByText('No differences found')).toBeInTheDocument();
   });
+
+  it('S1/AC-4 shows a masked query parameter in the URL without its raw value', () => {
+    const withKey = (key) => ({
+      ...run('a'),
+      requestSent: { url: `http://localhost:8081/items?api_key=${key}`, method: 'GET', headers: {} }
+    });
+    const result = compareEntries(withKey('key-one'), withKey('key-two'));
+    const { getAllByTestId, container } = render(<RequestSection rows={result.request} swapped={false} onlyChanges={false} />);
+    const keyRow = getAllByTestId('compare-row').find((row) => row.textContent.includes('api_key'));
+    expect(keyRow).toHaveAttribute('data-status', 'changed');
+    expect(keyRow.textContent).toContain('<redacted>');
+    expect(container.textContent).not.toContain('key-one');
+    expect(container.textContent).not.toContain('key-two');
+  });
 });

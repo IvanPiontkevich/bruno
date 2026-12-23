@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { IconChevronDown, IconChevronRight } from '@tabler/icons';
 import Method from './Common/Method/index';
@@ -7,6 +7,8 @@ import { RelativeTime } from './Common/Time/index';
 import Network from './Network/index';
 import Request from './Request/index';
 import Response from './Response/index';
+import SelectRun from './SelectRun/index';
+import RowMenu from './RowMenu/index';
 import StyledWrapper from './StyledWrapper';
 import { usePersistedState } from 'hooks/usePersistedState/index';
 import { flattenItems } from 'utils/collections/index';
@@ -35,8 +37,12 @@ const TimelineItem = ({
   hideTimestamp = false,
   source,
   scope,
-  phase
+  phase,
+  selection,
+  menu
 }) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuTriggerRef = useRef(null);
   const dispatch = useDispatch();
   const [isExpanded, _toggleExpand] = usePersistedState({
     key: `timeline-${timestamp}`,
@@ -47,7 +53,15 @@ const TimelineItem = ({
   // each tab on first visit and keep it mounted, toggling display only.
   const [visitedTabs, setVisitedTabs] = useState({ request: true });
   const toggleExpand = () => _toggleExpand((prev) => !prev);
+  const handleRowClick = (ev) => {
+    if ((ev.ctrlKey || ev.metaKey) && selection) {
+      selection.onToggle();
+      return;
+    }
+    toggleExpand();
+  };
   const handleRowKeyDown = (ev) => {
+    if (ev.target !== ev.currentTarget) return;
     if (ev.key === 'Enter' || ev.key === ' ') {
       ev.preventDefault();
       toggleExpand();
@@ -137,16 +151,20 @@ const TimelineItem = ({
 
   return (
     <StyledWrapper>
-      <div className={`tl-row-wrap ${isOauth2 ? 'tl-row-wrap--oauth2' : ''}`} data-testid="timeline-entry">
+      <div
+        className={`tl-row-wrap ${isOauth2 ? 'tl-row-wrap--oauth2' : ''} ${selection?.checked ? 'is-selected' : ''}`}
+        data-testid="timeline-entry"
+      >
         <div
           className={`tl-row ${isExpanded ? 'is-expanded' : ''}`}
           role="button"
           tabIndex={0}
           aria-expanded={isExpanded}
-          onClick={toggleExpand}
+          onClick={handleRowClick}
           onKeyDown={handleRowKeyDown}
           data-testid="timeline-item-header"
         >
+          {selection && <SelectRun checked={selection.checked} onToggle={selection.onToggle} />}
           <div className="tl-col-chev">
             {isExpanded ? <IconChevronDown size={14} strokeWidth={2} /> : <IconChevronRight size={14} strokeWidth={2} />}
           </div>
@@ -165,7 +183,34 @@ const TimelineItem = ({
               <RelativeTime timestamp={timestamp} />
             </div>
           )}
+          {menu && (
+            <button
+              ref={menuTriggerRef}
+              type="button"
+              className="tl-col-menu"
+              aria-label="Run actions"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              data-testid="timeline-row-menu-button"
+              onClick={(ev) => {
+                ev.stopPropagation();
+                setMenuOpen((value) => !value);
+              }}
+            >
+              ⋯
+            </button>
+          )}
         </div>
+        {menu && menuOpen && (
+          <RowMenu
+            canCompareSelected={menu.canCompareSelected}
+            onCompareSelected={menu.onCompareSelected}
+            candidates={menu.candidates}
+            onCompareWith={menu.onCompareWith}
+            onClose={() => setMenuOpen(false)}
+            triggerRef={menuTriggerRef}
+          />
+        )}
 
         {isExpanded && (
           <div className="tl-detail" data-testid="timeline-detail">

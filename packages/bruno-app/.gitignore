@@ -36,3 +36,6 @@ dist/
 
 .env
 storybook-static/
+
+# jest junit results
+/test-results/

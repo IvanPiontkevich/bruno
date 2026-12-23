@@ -1,0 +1,40 @@
+schema: spec-driven
+
+context: |
+  Bruno is an API client. npm workspaces monorepo under packages/: bruno-app (React and Redux renderer, rsbuild, jest with jsdom, specs as src/**/*.spec.js), bruno-electron (Electron main process and IPC, packages/bruno-electron/src/ipc), bruno-requests (request engine), bruno-common, bruno-js, bruno-lang, bruno-filestore, bruno-io, bruno-schema and others.
+  Request history is the per-request Timeline: entries in collection.timeline in providers/ReduxStore/slices/collections/index.js, rendered by components/ResponsePane/Timeline. Entries have no id of their own; an HTTP run is identified by requestUid (set per run by initRunRequestEvent in the collections slice), with itemUid and timestamp alongside. History is held in memory for the session.
+  Code style (CODING_STANDARDS.md at the root): 2-space indent, single quotes, semicolons, no trailing commas, parentheses around arrow parameters, minimal diffs, behaviour-driven tests, no multi-line comment blocks.
+  Commands: npm run lint; npm test --workspace=packages/<name>; npm run build --workspace=packages/bruno-app; end-to-end tests with Playwright in tests/ (npm run test:e2e).
+  Diff and viewer libraries already in bruno-app: diff 5.2.2, diff2html, codemirror 5.65.2.
+  Traceability ids: an acceptance criterion is named {AC prefix}/{analyst id}, for example S1/AC-1, in scenario names, task lines and test names; ids written before this rule stay as they are.
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

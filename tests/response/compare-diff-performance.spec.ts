@@ -168,4 +168,27 @@ test.describe('Compare runs performance', () => {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
   });
+
+  test('A timeline of 1000 runs still opens the Diff view when two runs are compared', async ({ page, createTmpDir }) => {
+    test.setTimeout(20 * 60 * 1000);
+    const compare = buildCommonLocators(page).compareDiff;
+
+    await test.step('Create a request and send it 1000 times', async () => {
+      await createCollection(page, COLLECTION, await createTmpDir(COLLECTION));
+      await createRequest(page, 'thousand-runs', COLLECTION, {
+        url: 'http://localhost:8081/api/large-payload?size=1024'
+      });
+      for (let i = 0; i < 1000; i++) {
+        await sendRequestAndWaitForResponse(page, 200);
+      }
+      await selectResponsePaneTab(page, 'Timeline');
+    });
+
+    await test.step('Select two runs and compare them', async () => {
+      await compare.selectRunsToCompare();
+      await expect(compare.compareRunsButton()).toBeEnabled();
+      await compare.compareRunsButton().click();
+      await expect(compare.summary()).toBeVisible();
+    });
+  });
 });

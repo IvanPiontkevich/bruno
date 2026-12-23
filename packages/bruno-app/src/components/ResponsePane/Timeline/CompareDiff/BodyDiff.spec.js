@@ -13,6 +13,12 @@ const textRow = (status, text) => ({
 
 const rows = [textRow('same', 'keep'), textRow('removed', 'old line'), textRow('added', 'new line')];
 
+const jsonRun = (data) => ({
+  type: 'request',
+  requestSent: { url: 'https://x.test/api', method: 'GET', headers: {} },
+  response: { status: 200, headers: { 'content-type': 'application/json' }, data, duration: 10, size: 10 }
+});
+
 describe('Compare BodyDiff', () => {
   it('S1/AC-3 renders side-by-side cells with the status of each line', () => {
     const { getAllByTestId } = render(
@@ -83,16 +89,20 @@ describe('Compare BodyDiff', () => {
   });
 
   it('S1/AC-3 ignores object key order in a JSON comparison', () => {
-    const jsonRun = (data) => ({
-      type: 'request',
-      requestSent: { url: 'https://x.test/api', method: 'GET', headers: {} },
-      response: { status: 200, headers: { 'content-type': 'application/json' }, data, duration: 10, size: 10 }
-    });
     const { response } = compareEntries(jsonRun({ a: 1, b: 2 }), jsonRun({ b: 2, a: 1 }));
     const { getAllByText } = render(
       <BodyDiff requestRows={[]} responseRows={response} layout="side" swapped={false} onlyChanges={false} ignoreWhitespace={false} />
     );
     expect(getAllByText('No differences found')).toHaveLength(2);
+  });
+
+  it('S1/AC-3 reports each moved array element with its array path', () => {
+    const { response } = compareEntries(jsonRun({ items: [1, 2, 3] }), jsonRun({ items: [3, 2, 1] }));
+    const { container } = render(
+      <BodyDiff requestRows={[]} responseRows={response} layout="side" swapped={false} onlyChanges={false} ignoreWhitespace={false} />
+    );
+    expect(container.textContent).toContain('$.items[0]');
+    expect(container.textContent).toContain('$.items[2]');
   });
 
   it('S1/AC-3 renders the body inside a virtualised list', () => {

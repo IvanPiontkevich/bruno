@@ -19,6 +19,7 @@ describe('Compare RequestSection', () => {
     expect(getAllByTestId('compare-row')).toHaveLength(1);
     expect(getByTestId('compare-row')).toHaveAttribute('data-status', 'changed');
     expect(result.requestChanges).toBe(1);
+    expect(result.request.find((row) => row.group === 'url')?.status).not.toBe('changed');
   });
 
   it('S1/AC-2 highlights a changed query parameter row and leaves the unchanged row unhighlighted', () => {

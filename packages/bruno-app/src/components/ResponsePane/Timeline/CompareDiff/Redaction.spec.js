@@ -1,0 +1,37 @@
+import { ThemeProvider } from 'styled-components';
+import '@testing-library/jest-dom';
+import { render } from '@testing-library/react';
+import CompareDiff from './index';
+
+jest.mock('utils/compare/createDiffWorker', () => ({
+  createDiffWorker: () => ({ postMessage: () => {}, terminate: () => {} })
+}));
+
+const theme = {
+  text: '#343434',
+  textLink: '#546de5',
+  primary: { solid: '#546de5' },
+  font: { size: { xs: '0.6875rem', sm: '0.75rem', base: '0.8125rem', md: '0.875rem' } },
+  border: { radius: { sm: '2px', base: '3px', md: '4px', lg: '6px' }, border0: '#efefef', border1: '#efefef', border2: '#cccccc' },
+  input: { bg: '#ffffff', border: '#cccccc', focusBorder: '#8b8b8b' },
+  modal: { title: { color: '#343434', bg: '#f8f8f8' }, body: { bg: '#ffffff', color: '#343434' }, backdrop: { opacity: 0.5 } },
+  button2: { color: { primary: { bg: '#546de5', text: '#ffffff', border: '#546de5' }, secondary: { bg: '#f1f1f1', text: '#343434', border: '#cccccc' } } }
+};
+
+const run = (timestamp, body) => ({
+  type: 'request',
+  timestamp,
+  data: { request: { method: 'GET' } },
+  requestSent: { url: 'https://x.test/api', method: 'GET', headers: {} },
+  response: { status: 200, headers: { 'content-type': 'application/json' }, data: body, duration: 10, size: 10 }
+});
+
+describe('Compare Redaction', () => {
+  it('S1/AC-4 shows a secret shorter than four characters without value masking', () => {
+    const { container } = render(
+      <ThemeProvider theme={theme}><CompareDiff entryA={run(1, '{"note":"abc"}')} entryB={run(2, '{"note":"xyz"}')} secrets={['abc']} onClose={() => {}} /></ThemeProvider>
+    );
+    expect(container.textContent).toContain('abc');
+    expect(container.textContent).not.toContain('<redacted>');
+  });
+});

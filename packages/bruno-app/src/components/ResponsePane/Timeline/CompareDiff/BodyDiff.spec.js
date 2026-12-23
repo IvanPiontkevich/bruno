@@ -105,6 +105,20 @@ describe('Compare BodyDiff', () => {
     expect(container.textContent).toContain('$.items[2]');
   });
 
+  it('S1/AC-3 reports a changed nested JSON request value by its path and skips key order', () => {
+    const jsonRequest = (data) => ({
+      ...jsonRun({}),
+      requestSent: { url: 'https://x.test/api', method: 'POST', headers: { 'content-type': 'application/json' }, data }
+    });
+    const { request } = compareEntries(jsonRequest('{"a":1,"b":{"c":2}}'), jsonRequest('{"b":{"c":3},"a":1}'));
+    const { container } = render(
+      <BodyDiff requestRows={request} responseRows={[]} layout="side" swapped={false} onlyChanges={false} ignoreWhitespace={false} />
+    );
+    expect(container.textContent).toContain('$.b.c');
+    expect(container.textContent).not.toContain('$.a');
+    expect(container.textContent).toContain('No differences found');
+  });
+
   it('S1/AC-3 renders the body inside a virtualised list', () => {
     const { container } = render(
       <BodyDiff requestRows={[]} responseRows={rows} layout="inline" swapped={false} onlyChanges={false} ignoreWhitespace={false} />

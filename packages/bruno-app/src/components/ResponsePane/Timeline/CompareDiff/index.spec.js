@@ -61,6 +61,7 @@ describe('Compare CompareDiff modal', () => {
       <ThemeProvider theme={theme}><CompareDiff entryA={run(1, '{"a":"s3cret"}')} entryB={run(2, '{"a":"other"}')} secrets={['s3cret']} onClose={() => {}} /></ThemeProvider>
     );
     expect(container.textContent).not.toContain('s3cret');
+    expect(container.textContent).toContain('<redacted>');
   });
 
   it('S1/AC-6 shows a progress indicator until the comparison is done', () => {

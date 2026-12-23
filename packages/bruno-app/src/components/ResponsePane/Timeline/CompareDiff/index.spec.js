@@ -74,6 +74,14 @@ describe('Compare CompareDiff modal', () => {
     delete global.Worker;
   });
 
+  it('S1/AC-6 shows the summary when the comparison is done', async () => {
+    const { findByTestId, queryByTestId } = render(
+      <ThemeProvider theme={theme}><CompareDiff entryA={run(1, 'x')} entryB={run(2, 'y')} onClose={() => {}} /></ThemeProvider>
+    );
+    expect(await findByTestId('compare-summary')).toBeInTheDocument();
+    expect(queryByTestId('compare-progress')).toBeNull();
+  });
+
   it('Inline layout, Show only changes and Ignore whitespace can be set in the Diff view', () => {
     const textRun = (timestamp, body) => ({
       ...run(timestamp, body),

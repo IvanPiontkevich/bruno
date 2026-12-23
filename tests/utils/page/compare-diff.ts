@@ -6,6 +6,7 @@ export const buildCompareDiffLocators = (page: Page) => {
   const progress = () => page.getByTestId('compare-progress');
   const summary = () => page.getByTestId('compare-summary');
   const diff = () => page.getByTestId('compare-diff');
+  const nextChange = () => page.getByTestId('compare-next-change');
 
   const selectRunsToCompare = async (first = 0, second = 1) => {
     await runCheckboxes().nth(first).check();
@@ -17,5 +18,5 @@ export const buildCompareDiffLocators = (page: Page) => {
     await expect(diff()).toBeHidden();
   };
 
-  return { runCheckboxes, compareRunsButton, progress, summary, diff, selectRunsToCompare, closeDiff };
+  return { runCheckboxes, compareRunsButton, progress, summary, diff, nextChange, selectRunsToCompare, closeDiff };
 };

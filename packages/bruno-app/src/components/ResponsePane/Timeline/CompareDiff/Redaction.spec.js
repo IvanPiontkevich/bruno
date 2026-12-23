@@ -44,4 +44,12 @@ describe('Compare Redaction', () => {
     expect(container.textContent).toContain('note');
     expect(container.textContent).not.toContain('<redacted>');
   });
+
+  it('S1/AC-4 shows a secret removed from the environment without value masking', () => {
+    const { container } = render(
+      <ThemeProvider theme={theme}><CompareDiff entryA={run(1, '{"note":"s3cret"}')} entryB={run(2, '{"note":"other"}')} secrets={[]} onClose={() => {}} /></ThemeProvider>
+    );
+    expect(container.textContent).toContain('s3cret');
+    expect(container.textContent).not.toContain('<redacted>');
+  });
 });

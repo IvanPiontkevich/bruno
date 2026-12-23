@@ -41,6 +41,18 @@ describe('Compare RequestSection', () => {
     expect(container.textContent).not.toContain('secret-two');
   });
 
+  it('S1/AC-2 shows a changed request method with both values', () => {
+    const result = compareEntries(
+      { ...run('a'), requestSent: { url: 'https://x.test/api?page=1', method: 'GET', headers: {} } },
+      { ...run('a'), requestSent: { url: 'https://x.test/api?page=1', method: 'POST', headers: {} } }
+    );
+    const { getAllByTestId } = render(<RequestSection rows={result.request} swapped={false} onlyChanges={false} />);
+    const methodRow = getAllByTestId('compare-row').find((row) => row.textContent.includes('method'));
+    expect(methodRow).toHaveAttribute('data-status', 'changed');
+    expect(methodRow.querySelector('[data-testid="compare-row-a"]')).toHaveTextContent('GET');
+    expect(methodRow.querySelector('[data-testid="compare-row-b"]')).toHaveTextContent('POST');
+  });
+
   it('S1/AC-2 swaps the A and B values when swapped', () => {
     const rows = [{ group: 'url', name: 'url', status: 'changed', valueA: 'a', valueB: 'b' }];
     const { getByTestId } = render(<RequestSection rows={rows} swapped onlyChanges={false} />);

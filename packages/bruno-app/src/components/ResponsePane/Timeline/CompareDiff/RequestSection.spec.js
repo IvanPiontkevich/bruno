@@ -54,6 +54,23 @@ describe('Compare RequestSection', () => {
     expect(methodRow.querySelector('[data-testid="compare-row-b"]')).toHaveTextContent('POST');
   });
 
+  it('header names are compared case-insensitively and header values are not', () => {
+    const withHeaders = (headers) => ({
+      ...run('a'),
+      requestSent: { url: 'https://x.test/api?page=1', method: 'GET', headers }
+    });
+    const result = compareEntries(
+      withHeaders({ 'Content-Type': 'application/json', 'X-Mode': 'a' }),
+      withHeaders({ 'content-type': 'application/json', 'X-Mode': 'A' })
+    );
+    const { getAllByTestId } = render(<RequestSection rows={result.request} swapped={false} onlyChanges={false} />);
+    const rows = getAllByTestId('compare-row');
+    const contentTypeRow = rows.find((row) => row.textContent.toLowerCase().includes('content-type'));
+    const modeRow = rows.find((row) => row.textContent.toLowerCase().includes('x-mode'));
+    expect(contentTypeRow).not.toHaveAttribute('data-status', 'changed');
+    expect(modeRow).toHaveAttribute('data-status', 'changed');
+  });
+
   it('S1/AC-2 swaps the A and B values when swapped', () => {
     const rows = [{ group: 'url', name: 'url', status: 'changed', valueA: 'a', valueB: 'b' }];
     const { getByTestId } = render(<RequestSection rows={rows} swapped onlyChanges={false} />);

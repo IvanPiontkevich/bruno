@@ -49,6 +49,25 @@ describe('Compare BodyDiff', () => {
       <BodyDiff requestRows={masked} responseRows={[]} layout="side" swapped={false} onlyChanges={false} ignoreWhitespace={false} />
     );
     expect(container.textContent).toContain('<redacted>');
+    expect(container.textContent).not.toContain('tok-one');
+    expect(container.textContent).not.toContain('tok-two');
+  });
+
+  it('S1/AC-4 marks a masked JSON token field as changed at its path without its raw values', () => {
+    const { response } = compareEntries(
+      jsonRun({ access_token: 'tok-one' }),
+      jsonRun({ access_token: 'tok-two' })
+    );
+    const { container } = render(
+      <BodyDiff requestRows={[]} responseRows={response} layout="side" swapped={false} onlyChanges={false} ignoreWhitespace={false} />
+    );
+    expect(container.textContent).toContain('$.access_token');
+    expect(container.textContent).toContain('<redacted>');
+    expect(container.textContent).not.toContain('tok-one');
+    expect(container.textContent).not.toContain('tok-two');
+    const maskedLine = Array.from(container.querySelectorAll('[data-testid="compare-body-line"]'))
+      .find((line) => line.textContent.includes('<redacted>'));
+    expect(maskedLine).toHaveAttribute('data-change-index');
   });
 
   it('S1/AC-3 pairs a removed and an added line that differ only in whitespace when ignoring whitespace', () => {

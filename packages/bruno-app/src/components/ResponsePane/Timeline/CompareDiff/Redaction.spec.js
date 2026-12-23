@@ -52,4 +52,14 @@ describe('Compare Redaction', () => {
     expect(container.textContent).toContain('s3cret');
     expect(container.textContent).not.toContain('<redacted>');
   });
+
+  it('S1/AC-4 keeps the key name next to a masked value', () => {
+    const { container } = render(
+      <ThemeProvider theme={theme}><CompareDiff entryA={run(1, '{"access_token":"tok-one"}')} entryB={run(2, '{"access_token":"tok-two"}')} secrets={[]} onClose={() => {}} /></ThemeProvider>
+    );
+    expect(container.textContent).toContain('access_token');
+    expect(container.textContent).toContain('<redacted>');
+    expect(container.textContent).not.toContain('tok-one');
+    expect(container.textContent).not.toContain('tok-two');
+  });
 });

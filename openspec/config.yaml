@@ -1,5 +1,14 @@
 schema: spec-driven
 
+context: |
+  Repository: bruno, an Electron desktop API client (npm workspaces under packages/).
+  Stack: Electron main process (packages/bruno-electron, Node 24 for the node:sqlite suites), React renderer with Redux Toolkit (packages/bruno-app, Node 20 for the canvas-based suites), chokidar collection watcher, bruno-cli, shared packages (bruno-common, bruno-filestore, bruno-lang, bruno-requests).
+  Collections are plain files: requests are .bru or .yml, read by extension (bruno-electron utils/filesystem.js hasRequestExtension); bruno.json and collection.bru/opencollection.yml are the collection roots.
+  Renderer code reads and writes files only through Electron IPC handlers in packages/bruno-electron/src/ipc/; every handler validates the path is inside the collection (validatePathIsInsideCollection).
+  Request uids are cached by file path (bruno-electron cache/requestUids.js).
+  Build and test commands are in /workspace/execution/bruno.md (npm ci, the build order, per-package jest runs in parts).
+  Traceability ids: an acceptance criterion is named {AC prefix}/{analyst id}, for example S3/AC-1, in scenario names, task lines and test names; ids written before this rule stay as they are.
+
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
 # Include constraints an agent cannot infer by reading the code.

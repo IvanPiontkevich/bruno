@@ -12,51 +12,51 @@ Test cases pass: 2
 | AC-002 | - | [TC-002](test-cases/TC-002.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareRuns/index.spec.js::S1/AC-1 is disabled with the selection tooltip for one selection |
 | AC-003 | - | [TC-003](test-cases/TC-003.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareRuns/index.spec.js::S1/AC-1 shows that runs of different requests cannot be compared |
 | AC-004 | - | [TC-004](test-cases/TC-004.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/TimelineItem/RowMenu/index.spec.js::S1/AC-1 lists the runs of the same request and opens a diff with the chosen one |
-| AC-005 | REQ-002 | [TC-005](test-cases/TC-005.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
+| AC-005 | REQ-002 | [TC-005](test-cases/TC-005.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/index.spec.js::Inline layout, Show only changes and Ignore whitespace can be set in the Diff view |
 | AC-006 | - | [TC-006](test-cases/TC-006.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/index.spec.js::S1/AC-2 swaps the A and B labels |
-| AC-007 | REQ-003 | [TC-007](test-cases/TC-007.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| - | RISK-008 | [TC-007](test-cases/TC-007.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| AC-008 | REQ-003 | [TC-008](test-cases/TC-008.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
+| AC-007 | REQ-003 | [TC-007](test-cases/TC-007.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/RequestSection.spec.js::S1/AC-2 highlights a changed query parameter row and leaves the unchanged row unhighlighted |
+| - | RISK-008 | [TC-007](test-cases/TC-007.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/RequestSection.spec.js::S1/AC-2 highlights a changed query parameter row and leaves the unchanged row unhighlighted |
+| AC-008 | REQ-003 | [TC-008](test-cases/TC-008.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/RequestSection.spec.js::S1/AC-2 shows a changed request method with both values |
 | AC-009 | - | [TC-009](test-cases/TC-009.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/index.spec.js::S1/AC-2 shows No differences found for identical runs |
 | AC-010 | - | [TC-010](test-cases/TC-010.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/RequestSection.spec.js::S1/AC-2 counts a changed query parameter once and shows it as changed |
-| AC-011 | REQ-003 | [TC-011](test-cases/TC-011.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| AC-012 | REQ-003 | [TC-012](test-cases/TC-012.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| AC-013 | REQ-004 | [TC-013](test-cases/TC-013.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| AC-014 | - | [TC-014](test-cases/TC-014.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
+| AC-011 | REQ-003 | [TC-011](test-cases/TC-011.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/RequestSection.spec.js::header names are compared case-insensitively and header values are not |
+| AC-012 | REQ-003 | [TC-012](test-cases/TC-012.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/RequestSection.spec.js::A repeated query parameter is compared by its position among the same names |
+| AC-013 | REQ-004 | [TC-013](test-cases/TC-013.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/BodyDiff.spec.js::S1/AC-3 ignores object key order in a JSON comparison |
+| AC-014 | - | [TC-014](test-cases/TC-014.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/BodyDiff.spec.js::S1/AC-3 reports each moved array element with its array path |
 | AC-015 | REQ-004 | [TC-015](test-cases/TC-015.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/BodyDiff.spec.js::S1/AC-3 shows No differences found for each body block without changes |
 | AC-016 | - | [TC-016](test-cases/TC-016.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/BodyDiff.spec.js::S1/AC-3 hides unchanged lines with Show only changes |
-| AC-017 | REQ-004 | [TC-017](test-cases/TC-017.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
+| AC-017 | REQ-004 | [TC-017](test-cases/TC-017.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/ResponseSection.spec.js::A JSON body against an HTML body falls back to a text diff |
 | AC-018 | REQ-005 | [TC-018](test-cases/TC-018.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/RequestSection.spec.js::S1/AC-4 shows two different Authorization values as changed without their raw values in the DOM |
 | AC-026 | - | [TC-018](test-cases/TC-018.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/RequestSection.spec.js::S1/AC-4 shows two different Authorization values as changed without their raw values in the DOM |
 | - | TR-001 | [TC-018](test-cases/TC-018.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/RequestSection.spec.js::S1/AC-4 shows two different Authorization values as changed without their raw values in the DOM |
 | AC-019 | REQ-006 | [TC-019](test-cases/TC-019.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/BodyDiff.spec.js::S1/AC-4 shows masked body values from the diff model |
 | AC-020 | - | [TC-020](test-cases/TC-020.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/index.spec.js::S1/AC-4 masks a secret value in a body |
-| AC-021 | REQ-005 | [TC-021](test-cases/TC-021.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| AC-022 | - | [TC-022](test-cases/TC-022.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| - | TR-002 | [TC-022](test-cases/TC-022.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| - | RISK-006 | [TC-022](test-cases/TC-022.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| AC-023 | - | [TC-023](test-cases/TC-023.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| - | RISK-005 | [TC-023](test-cases/TC-023.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| AC-024 | - | [TC-024](test-cases/TC-024.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| AC-025 | - | [TC-025](test-cases/TC-025.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| AC-027 | REQ-006 | [TC-026](test-cases/TC-026.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
+| AC-021 | REQ-005 | [TC-021](test-cases/TC-021.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/RequestSection.spec.js::S1/AC-4 shows a masked query parameter in the URL without its raw value |
+| AC-022 | - | [TC-022](test-cases/TC-022.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/Redaction.spec.js::S1/AC-4 shows a secret shorter than four characters without value masking |
+| - | TR-002 | [TC-022](test-cases/TC-022.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/Redaction.spec.js::S1/AC-4 shows a secret shorter than four characters without value masking |
+| - | RISK-006 | [TC-022](test-cases/TC-022.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/Redaction.spec.js::S1/AC-4 shows a secret shorter than four characters without value masking |
+| AC-023 | - | [TC-023](test-cases/TC-023.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/Redaction.spec.js::S1/AC-4 shows a secret changed since the run without value masking |
+| - | RISK-005 | [TC-023](test-cases/TC-023.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/Redaction.spec.js::S1/AC-4 shows a secret changed since the run without value masking |
+| AC-024 | - | [TC-024](test-cases/TC-024.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/Redaction.spec.js::S1/AC-4 shows a secret removed from the environment without value masking |
+| AC-025 | - | [TC-025](test-cases/TC-025.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/Redaction.spec.js::S1/AC-4 keeps the key name next to a masked value |
+| AC-027 | REQ-006 | [TC-026](test-cases/TC-026.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/Redaction.spec.js::S1/AC-4 marks a form password field as changed by name without its values |
 | AC-028 | REQ-007 | [TC-027](test-cases/TC-027.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/ResponseSection.spec.js::S1/AC-5 lists a failed run error as changed in the response section |
-| AC-029 | - | [TC-028](test-cases/TC-028.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
+| AC-029 | - | [TC-028](test-cases/TC-028.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/Notice.spec.js::S1/AC-5 shows a cancelled run as failed in the notice |
 | AC-030 | REQ-008 | [TC-029](test-cases/TC-029.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/index.spec.js::S1/AC-6 shows a progress indicator until the comparison is done |
 | - | TR-003 | [TC-029](test-cases/TC-029.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/index.spec.js::S1/AC-6 shows a progress indicator until the comparison is done |
-| AC-031 | - | [TC-030](test-cases/TC-030.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| AC-033 | REQ-010 | [TC-031](test-cases/TC-031.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| - | NFR-004 | [TC-031](test-cases/TC-031.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| - | NFR-005 | [TC-031](test-cases/TC-031.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| AC-034 | - | [TC-032](test-cases/TC-032.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno |  |
-| - | NFR-001 | [TC-033](test-cases/TC-033.md) | E2E/UI | Playwright (Electron) | bruno |  |
-| - | RISK-002 | [TC-033](test-cases/TC-033.md) | E2E/UI | Playwright (Electron) | bruno |  |
-| - | NFR-002 | [TC-034](test-cases/TC-034.md) | E2E/UI | Playwright (Electron) | bruno |  |
-| - | RISK-002 | [TC-034](test-cases/TC-034.md) | E2E/UI | Playwright (Electron) | bruno |  |
-| - | NFR-003 | [TC-035](test-cases/TC-035.md) | E2E/UI | Playwright (Electron) | bruno |  |
-| - | RISK-002 | [TC-035](test-cases/TC-035.md) | E2E/UI | Playwright (Electron) | bruno |  |
-| - | NFR-008 | [TC-036](test-cases/TC-036.md) | E2E/UI | Playwright (Electron) | bruno |  |
-| - | RISK-002 | [TC-036](test-cases/TC-036.md) | E2E/UI | Playwright (Electron) | bruno |  |
+| AC-031 | - | [TC-030](test-cases/TC-030.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/Notice.spec.js::S1/AC-6 compares a 6 MB body as text only and shows the large body notice |
+| AC-033 | REQ-010 | [TC-031](test-cases/TC-031.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/Notice.spec.js::An invalid JSON body falls back to a text diff without an error, and a diff failure does not crash the view |
+| - | NFR-004 | [TC-031](test-cases/TC-031.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/Notice.spec.js::An invalid JSON body falls back to a text diff without an error, and a diff failure does not crash the view |
+| - | NFR-005 | [TC-031](test-cases/TC-031.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/Notice.spec.js::An invalid JSON body falls back to a text diff without an error, and a diff failure does not crash the view |
+| AC-034 | - | [TC-032](test-cases/TC-032.md) | E2E/UI | Jest (DOM, jsdom) with @testing-library/react | bruno | bruno:packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/Notice.spec.js::a run deleted while the Diff view is open shows a notice and no crash |
+| - | NFR-001 | [TC-033](test-cases/TC-033.md) | E2E/UI | Playwright (Electron) | bruno | bruno:tests/response/compare-diff-performance.spec.ts::A diff of bodies up to 1 MB renders in under 1 s (p95) |
+| - | RISK-002 | [TC-033](test-cases/TC-033.md) | E2E/UI | Playwright (Electron) | bruno | bruno:tests/response/compare-diff-performance.spec.ts::A diff of bodies up to 1 MB renders in under 1 s (p95) |
+| - | NFR-002 | [TC-034](test-cases/TC-034.md) | E2E/UI | Playwright (Electron) | bruno | bruno:tests/response/compare-diff-performance.spec.ts::A diff of bodies up to 5 MB renders in under 3 s and the window keeps responding |
+| - | RISK-002 | [TC-034](test-cases/TC-034.md) | E2E/UI | Playwright (Electron) | bruno | bruno:tests/response/compare-diff-performance.spec.ts::A diff of bodies up to 5 MB renders in under 3 s and the window keeps responding |
+| - | NFR-003 | [TC-035](test-cases/TC-035.md) | E2E/UI | Playwright (Electron) | bruno | bruno:tests/response/compare-diff-performance.spec.ts::Scrolling and change navigation keep at least 50 FPS for up to 10 000 lines |
+| - | RISK-002 | [TC-035](test-cases/TC-035.md) | E2E/UI | Playwright (Electron) | bruno | bruno:tests/response/compare-diff-performance.spec.ts::Scrolling and change navigation keep at least 50 FPS for up to 10 000 lines |
+| - | NFR-008 | [TC-036](test-cases/TC-036.md) | E2E/UI | Playwright (Electron) | bruno | bruno:tests/response/compare-diff-performance.spec.ts::A timeline of 1000 runs still opens the Diff view when two runs are compared |
+| - | RISK-002 | [TC-036](test-cases/TC-036.md) | E2E/UI | Playwright (Electron) | bruno | bruno:tests/response/compare-diff-performance.spec.ts::A timeline of 1000 runs still opens the Diff view when two runs are compared |
 
 ## Not covered
 

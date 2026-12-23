@@ -1,8 +1,37 @@
 import '@testing-library/jest-dom';
 import { render } from '@testing-library/react';
 import ResponseSection from './ResponseSection';
+import BodyDiff from './BodyDiff';
+import { compareEntries } from 'utils/compare/compareEntries';
+
+const htmlRun = (data, contentType) => ({
+  type: 'request',
+  requestSent: { url: 'https://x.test/api', method: 'GET', headers: {} },
+  response: { status: 200, headers: { 'content-type': contentType }, data, duration: 10, size: 10 }
+});
 
 describe('Compare ResponseSection', () => {
+  it('A JSON body against an HTML body falls back to a text diff', () => {
+    const result = compareEntries(
+      htmlRun({ ok: true }, 'application/json'),
+      htmlRun('<html><body>ok</body></html>', 'text/html')
+    );
+    const { getAllByTestId } = render(<ResponseSection rows={result.response} swapped={false} onlyChanges={false} />);
+    const contentType = getAllByTestId('compare-row').find((row) => row.textContent.includes('content-type'));
+    expect(contentType).toHaveAttribute('data-status', 'changed');
+    const body = render(
+      <BodyDiff
+        requestRows={[]}
+        responseRows={result.response.filter((row) => row.group === 'responseBody')}
+        layout="side"
+        swapped={false}
+        onlyChanges={false}
+        ignoreWhitespace={false}
+      />
+    );
+    expect(body.getAllByTestId('compare-body-line').map((line) => line.textContent).join('\n')).toContain('<html><body>ok</body></html>');
+  });
+
   it('S1/AC-2 shows the duration delta in milliseconds', () => {
     const rows = [{ group: 'response', name: 'duration', status: 'changed', valueA: '100', valueB: '220' }];
     const { getByText } = render(<ResponseSection rows={rows} swapped={false} onlyChanges={false} />);

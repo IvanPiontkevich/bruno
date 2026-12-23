@@ -20,6 +20,10 @@ module.exports = {
     '^test-utils/(.*)$': '<rootDir>/src/test-utils/$1',
     '^src/(.*)$': '<rootDir>/src/$1'
   },
+  reporters: [
+    'default',
+    ['jest-junit', { outputDirectory: 'test-results', outputName: 'junit.xml' }]
+  ],
   clearMocks: true,
   moduleDirectories: ['node_modules', 'src'],
   testEnvironment: 'jsdom',

@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-const reporter: any[] = [['list'], ['html'], ['json', { outputFile: 'playwright-report/results.json' }]];
+const reporter: any[] = [['list'], ['html'], ['json', { outputFile: 'playwright-report/results.json' }], ['junit', { outputFile: 'playwright-report/junit.xml' }]];
 
 if (process.env.CI) {
   reporter.push(['github']);

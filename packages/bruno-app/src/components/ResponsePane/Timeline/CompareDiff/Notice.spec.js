@@ -102,6 +102,19 @@ describe('Compare Notice', () => {
     expect(container).toHaveTextContent('"ok": true');
   });
 
+  it('a run deleted while the Diff view is open shows a notice and no crash', () => {
+    const { getByTestId, getByLabelText, container } = render(
+      <ThemeProvider theme={theme}>
+        <CompareDiff entryA={run(1, { note: 'a' })} entryB={run(2, { note: 'b' })} stale onClose={() => {}} />
+      </ThemeProvider>
+    );
+    expect(getByTestId('compare-notice-deleted')).toHaveTextContent('One of the selected runs is no longer available');
+    expect(getByTestId('compare-diff')).toBeInTheDocument();
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    fireEvent.click(getByLabelText('Inline'));
+    expect(getByLabelText('Inline')).toBeChecked();
+  });
+
   it('renders nothing without notices', () => {
     const { container } = render(<Notice notices={[]} />);
     expect(container).toBeEmptyDOMElement();

@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom';
 import { render, fireEvent } from '@testing-library/react';
 import BodyDiff, { ignoreWhitespaceChanges } from './BodyDiff';
+import { compareEntries } from 'utils/compare/compareEntries';
 
 const textRow = (status, text) => ({
   group: 'responseBody',
@@ -79,6 +80,19 @@ describe('Compare BodyDiff', () => {
     expect(getByTestId('compare-change-position')).toHaveTextContent('0 changes');
     expect(getAllByText(/<request body redacted>/)).toHaveLength(2);
     expect(getAllByText('No differences found')).toHaveLength(1);
+  });
+
+  it('S1/AC-3 ignores object key order in a JSON comparison', () => {
+    const jsonRun = (data) => ({
+      type: 'request',
+      requestSent: { url: 'https://x.test/api', method: 'GET', headers: {} },
+      response: { status: 200, headers: { 'content-type': 'application/json' }, data, duration: 10, size: 10 }
+    });
+    const { response } = compareEntries(jsonRun({ a: 1, b: 2 }), jsonRun({ b: 2, a: 1 }));
+    const { getAllByText } = render(
+      <BodyDiff requestRows={[]} responseRows={response} layout="side" swapped={false} onlyChanges={false} ignoreWhitespace={false} />
+    );
+    expect(getAllByText('No differences found')).toHaveLength(2);
   });
 
   it('S1/AC-3 renders the body inside a virtualised list', () => {

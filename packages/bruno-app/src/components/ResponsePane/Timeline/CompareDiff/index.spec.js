@@ -67,4 +67,22 @@ describe('Compare CompareDiff modal', () => {
     expect(queryByTestId('compare-summary')).toBeNull();
     delete global.Worker;
   });
+
+  it('Inline layout, Show only changes and Ignore whitespace can be set in the Diff view', () => {
+    const textRun = (timestamp, body) => ({
+      ...run(timestamp, body),
+      response: { status: 200, headers: { 'content-type': 'text/plain' }, data: body, duration: 10, size: 10 }
+    });
+    const { container, getByLabelText } = render(
+      <ThemeProvider theme={theme}><CompareDiff entryA={textRun(1, 'keep\nold  line\nend')} entryB={textRun(2, 'keep\nold line\nend')} onClose={() => {}} /></ThemeProvider>
+    );
+    fireEvent.click(getByLabelText('Inline'));
+    expect(container.querySelector('.compare-body-inline')).not.toBeNull();
+    expect(container.textContent).toContain('keep');
+    fireEvent.click(getByLabelText('Show only changes'));
+    expect(container.textContent).not.toContain('keep');
+    expect(container.querySelectorAll('.is-removed, .is-added')).toHaveLength(2);
+    fireEvent.click(getByLabelText('Ignore whitespace'));
+    expect(container.querySelectorAll('.is-removed, .is-added')).toHaveLength(0);
+  });
 });

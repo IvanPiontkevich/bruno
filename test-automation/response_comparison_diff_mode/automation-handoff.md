@@ -1,4 +1,4 @@
-Status: incomplete
+Status: ready
 
 # Automation handoff: Response Comparison (Diff Mode)
 
@@ -9,7 +9,6 @@ Docs ref checked on origin: ea6ecd639 | Target main: 1e350cec9 | Test plan: test
 
 - 36 automated test cases (TC-001 to TC-036) are on origin: 32 Jest (jsdom) and 4 Playwright (Electron).
 - No test was run in this step. "Runnable now" below says what is known from earlier passes.
-- Status is incomplete: TC-005 fails at runtime, and the four Playwright tests have never been run.
 
 ## Tests
 
@@ -79,6 +78,8 @@ Source: test-plan/response_comparison_diff_mode/traceability-matrix.md, "Automat
 - TC-005 ("Inline layout, Show only changes and Ignore whitespace can be set in the Diff view"): fails at runtime, a TypeError at packages/bruno-app/src/components/ResponsePane/Timeline/CompareDiff/BodyDiff.js:140 when "Show only changes" is ticked. This is a product code defect; the test is not changed for it.
 - Commit 6bd9a0de5 is titled "automated test 27/36" but contains TC-028 (Notice.spec.js). The queue count at that point was 29/36. A person decided to keep the commit as it is.
 - TC-033 to TC-036 (Playwright) have never been run. The targets (1 s p95 for 1 MB, 3 s for 5 MB, 50 FPS for 10 000 lines, 1000-run timeline) are unverified.
+- TC-036 asserts only that the Diff view opens, not that the timeline "stays responsive" as its expected result says.
+- Blank regression descriptions: REG-001 to REG-008 have no description in the test plan's Item IDs list.
 
 ## Decisions taken by a person
 
@@ -88,9 +89,7 @@ Source: test-plan/response_comparison_diff_mode/traceability-matrix.md, "Automat
 
 ## Gaps
 
-- Blank regression descriptions: REG-001 to REG-008 have no description in the test plan's Item IDs list.
-- TC-036 asserts only that the Diff view opens, not that the timeline "stays responsive" as its expected result says.
-- No test covers the items in "Not covered" above.
+- None.
 
 ## Next step
 

@@ -1,0 +1,42 @@
+schema: spec-driven
+
+context: |
+  Repository: bruno, an Electron desktop API client (npm workspaces under packages/).
+  Stack: Electron main process (packages/bruno-electron, Node 24 for the node:sqlite suites), React renderer with Redux Toolkit (packages/bruno-app, Node 20 for the canvas-based suites), chokidar collection watcher, bruno-cli, shared packages (bruno-common, bruno-filestore, bruno-lang, bruno-requests).
+  Collections are plain files: requests are .bru or .yml, read by extension (bruno-electron utils/filesystem.js hasRequestExtension); bruno.json and collection.bru/opencollection.yml are the collection roots.
+  Renderer code reads and writes files only through Electron IPC handlers in packages/bruno-electron/src/ipc/; every handler validates the path is inside the collection (validatePathIsInsideCollection).
+  Request uids are cached by file path (bruno-electron cache/requestUids.js).
+  Build: npm ci at the root, then the build order: npm run build:bruno-common, build:bruno-requests, build --workspace=packages/bruno-schema-types, build:bruno-filestore, build:bruno-io, build:bruno-query, build:bruno-sqlite, build:bruno-converters, build:graphql-docs, sandbox:bundle-libraries --workspace=packages/bruno-js, then build --workspace=packages/bruno-app.
+  Tests: per package, npm test --workspace=packages/{package} -- --runInBand (optionally --testPathPattern <folder>). bruno-electron is run in parts (src/, tests/ipc/, tests/utils/, tests/network/, tests/app|services|store, tests/ root files), because the whole package exceeds the memory budget; suites that load node:sqlite need Node 24 (.nvmrc v24.22.3); bruno-app runs on Node 20 (canvas). Lint: npm run lint.
+  Traceability ids: an acceptance criterion is named {AC prefix}/{analyst id}, for example S3/AC-1, in scenario names, task lines and test names; ids written before this rule stay as they are.
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

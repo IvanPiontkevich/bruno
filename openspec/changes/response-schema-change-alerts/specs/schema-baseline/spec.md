@@ -8,6 +8,11 @@ The system SHALL save, from the response pane of a request with a parseable JSON
 - **THEN** the response structure is written to the request's baseline file without any response values
 - **AND** a confirmation is shown to the user
 
+#### Scenario: S3/AC-1 saving from a non-JSON response is refused
+- **WHEN** the user selects "Save as schema baseline" on a response that is not valid JSON
+- **THEN** the message "Schema baseline can only be saved for JSON responses." is shown
+- **AND** no baseline file is written
+
 #### Scenario: S3/AC-1 replacing an existing baseline asks first
 - **WHEN** the request already has a baseline and the user saves a new one
 - **THEN** the system asks for confirmation before the existing baseline is replaced (BR-1)

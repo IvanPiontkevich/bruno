@@ -9,6 +9,10 @@ The system SHALL compare the structure of a completed JSON response with the req
 - **AND** each type-changed entry carries the baseline type and the current type
 - **AND** the response pane shows a schema change alert
 
+#### Scenario: EC-5 an edited request is still compared with its baseline
+- **WHEN** the request is edited after its baseline was saved and then executed
+- **THEN** the completed response is compared with the baseline as it was saved
+
 #### Scenario: S3/AC-2 field order is not a change
 - **WHEN** the response has the same paths and types as the baseline in a different object key order
 - **THEN** no difference is reported
@@ -72,6 +76,10 @@ The system SHALL compare only completed responses. For a cancelled request (no r
 - **WHEN** a streamed response starts and its data is not complete
 - **THEN** no comparison runs
 - **AND** the schema status becomes "not available"
+
+#### Scenario: request without a baseline shows no schema status
+- **WHEN** a request without a baseline is cancelled, ends with a network error or starts streaming
+- **THEN** no comparison runs and no schema status is shown
 
 ### Requirement: array items and null follow the union rules
 The system SHALL compare the items of an array as one item structure built as the union of all item structures; SHALL report a path as type changed only when a new type appears among its items; SHALL NOT report the items of an empty baseline array as added; and SHALL treat a change between a type and null as a type change.

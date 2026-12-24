@@ -44,12 +44,10 @@ The renderer calls them through the generic `invoke` in `packages/bruno-electron
 
 ### D7 Comparison trigger
 A Redux listener middleware in `packages/bruno-app/src/providers/ReduxStore/middlewares/schema-baseline/index.js` handles `responseReceived`, so the three dispatch sites (`actions.js:672, :687, :706`, `AppView/index.js:216`, `CollectionApp/index.js:260`) are covered with one hook. For each action it:
-1. Returns `not available` (replacing any previous result) when the response is `null`, has `isError`, or has `stream.running`.
-2. Reads the baseline through `renderer:read-schema-baseline`; with no baseline it does nothing.
-3. Returns `not available` when the body is larger than `MAX_RESPONSE_BYTES` (EC-6 message) or is not valid JSON (AC-8 message).
+1. Reads the baseline through `renderer:read-schema-baseline`; with no baseline it does nothing, so no status is shown (BA EC-4). A baseline that cannot be read stores `not available` with reason `corrupted`.
+2. Returns `not available` (replacing any previous result) when the response is `null`, has `isError`, or has `stream.running`.
+3. Returns `not available` when the body is larger than `MAX_RESPONSE_BYTES` (EC-6 message) or is not valid JSON (S3/AC-8 message).
 4. Otherwise runs `infer` and `compare` with the ignore list, and stores the result.
-
-A corrupted baseline stores `not available` with reason `corrupted`.
 
 ### D8 State on the item
 The result is stored on the item as `schemaComparison: { status, reason, added, removed, typeChanged, checkedAt }`, where `status` is `matches`, `changed`, `not available` or `not checked`, and `typeChanged` entries carry `{ path, baseline, current }`. The reducer is in `slices/collections/index.js`. Nothing about it is written to disk (BR-7).

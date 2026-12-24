@@ -1,0 +1,66 @@
+## Why
+Bruno users only learn that a response's structure changed when an assertion fails, a consumer breaks, or someone compares responses by hand. Nothing records the structure a response is expected to have, so the regression cannot be pointed at a field, path or date. A saved, file-based schema baseline per request lets Bruno flag added, removed and type-changed fields on the next execution, and warn before a collection with mismatched requests is exported.
+
+## What Changes
+- Save the structure (paths, JSON types, nullability, array item structure; never values) of the current JSON response of a request as its schema baseline, from the response pane ("Save as schema baseline") (S3/AC-1).
+- Compare the response of every execution of a request that has a baseline with that baseline, and classify each difference as added, removed or type changed, by full path (S3/AC-2).
+- Show a schema status in the response pane: a badge plus a details panel listing the changes grouped by type with baseline and current types; a "matches baseline" state when nothing differs (S3/AC-2, S3/AC-3).
+- Ignore paths: "Ignore this path" on an alert entry and an ignore list in a new Schema section of the request settings; ignored paths and their nested paths never produce a change (S3/AC-4).
+- Update the baseline to the current structure ("Update baseline") and delete it; both need confirmation; the alert clears after an update (S3/AC-5).
+- Before any ShareCollection export (ZIP, OpenCollection YAML, Postman), show a warning listing the requests whose latest comparison in the current session is a mismatch, with cancel, review and continue; no warning when there is none (S3/AC-6, S3/AC-7).
+- Non-JSON or unparseable responses are not compared; an informational message says that schema comparison is not available, and no alert is raised (S3/AC-8).
+- Store baselines and ignore rules in a `.schemas/` folder in the collection that mirrors the request paths, as sorted, diff-friendly files written atomically from the Electron main process; the collection watcher and the CLI never treat them as requests or folders; rename, move and delete of a request also rename, move or delete its baseline (S3/AC-9).
+- Array items are compared as one item structure (the union of the item structures; a path is type changed only when a new type appears); an empty baseline array does not report its items as added; a change between a type and `null` is a type change (BR-8, EC-1, EC-2).
+- A response whose JSON root changes type (object to array, or the reverse) is reported as one root-level change, not as every nested path removed (EC-3, limited to JSON responses; see Clarifications).
+- Size limit: comparison is skipped for responses above 10 MB, aligned with the existing large-response threshold, and a maximum nesting depth is also a constant (EC-6; see Clarifications).
+- Comparison results live in memory for the session only; after a restart, requests are "not checked" (BR-7, EC-8).
+- **Out of this change**: the collection runner, the `bru run` CLI failing on mismatch, environment-specific baselines, collection-wide ignore rules, wildcard ignore paths, non-JSON bodies, headers and status codes, OpenAPI or JSON Schema import and export, persisting comparison results across restarts, and the optional sidebar indicator.
+
+## Capabilities
+### New Capabilities
+- `schema-baseline`: save, view, update and delete the JSON structure baseline of one request (S3/AC-1, S3/AC-5).
+- `schema-comparison`: infer the structure of a JSON response, compare it with a baseline, classify added, removed and type-changed paths, and apply exact-path ignore rules (S3/AC-2, S3/AC-3, S3/AC-4, S3/AC-8).
+- `baseline-storage`: the `.schemas/` folder, its file format, deterministic serialization, atomic write, exclusion from the watcher and the CLI walk, and following rename, move and delete of requests (S3/AC-9).
+- `export-schema-warning`: the pre-export warning of the ShareCollection dialog for the three export options (S3/AC-6, S3/AC-7).
+
+### Modified Capabilities
+None. No capability exists under `openspec/specs/` yet, so every capability is new.
+
+## Impact
+- **bruno, packages/bruno-app** (renderer): the response-pane status and actions (`components/ResponsePane`, `ResponsePaneActions`, `ResponseAlertsSection`), the request settings "Schema" section (`components/RequestPane/Settings`), the export gate in `components/ShareCollection`, and a pure inference, comparison and ignore-rule module under `utils/`. A hook on `responseReceived` (dispatched from `slices/collections/actions.js` at the success, cancelled and error paths, and from `components/AppView` and `components/CollectionApp`) runs the comparison and stores the result on the item in the Redux collections slice.
+- **bruno, packages/bruno-electron** (main process): IPC handlers next to `renderer:save-request` in `ipc/collection.js` to read, save atomically and delete a baseline, each with the existing collection-path check; hooks into the rename, move and delete handlers (`renderer:rename-item-filename`, `renderer:delete-item`, `renderer:move-file-item`, `renderer:move-item`, `renderer:move-item-cross-format`, `renderer:move-folder-item`), the `.bru` to `.yml` migration (`ipc/yml-migration.js`), request deletion in OpenAPI sync (`ipc/openapi-sync.js`) and `renderer:clone-collection`; an explicit `.schemas` ignore in `app/collection-watcher.js`, next to the `mocks` rule.
+- **bruno, packages/bruno-cli**: skip a folder named `.schemas` in the collection loader (`src/utils/collection.js`).
+- **Dependencies**: none new (BA task, Dependencies).
+- **Data and APIs**: no database. New IPC channels for baselines. Baseline files under `.schemas/` are part of the collection on disk and are included in ZIP export.
+- **Documentation**: the BA task's Definition of Done asks for a user guide for baselines. `docs/` has no request guide and its location was not verified, so no documentation task is proposed here until a person names where it goes.
+- **Tests**: unit tests in `packages/bruno-app` (inference, comparison, ignore rules, file format) and `packages/bruno-electron` (storage, handlers, watcher exclusion); integration tests in `packages/bruno-electron/tests/` and the app specs for the pieces above. Existing suites that may change: `tests/export` (end to end, not run by this flow) and the ResponsePane specs.
+
+## Clarifications
+- Q: Does EC-3 (a root type change reported as one root-level change) also apply to a non-JSON response? A: No. AC-8 and AF-5 require that a non-JSON response raises no alert; EC-3 is limited to JSON root type changes. Source: exploration (Gap-6), and BA task AC-8, AF-5.
+- Q: Is a change between a type and `null` a type change (EC-2 leaves it open)? A: Yes. Source: BA task, BR-8.
+- Q: How are arrays with several item types, or an empty baseline array, compared? A: A path is type changed only when a new type appears in the union of item types; an empty baseline array does not report its items as added. Source: reviewer (Explore Review, exploration BA Task Questions).
+- Q: What size limit applies to comparison (BA Question 1)? A: A 10 MB constant aligned with the existing large-response threshold, plus a maximum depth constant. The depth value is set in design.md when the proposal is approved. Source: reviewer (Explore Review).
+- Q: Do the ZIP export, the CLI and the Postman and YAML exporters handle `.schemas/` (BA Question 2)? A: The ZIP export includes `.schemas/`; the watcher ignores it explicitly so it does not appear as a folder in the tree or in Postman and YAML exports; the CLI skips the folder. Source: reviewer (Explore Review), exploration (Gap-1 closed).
+- Q: Are comparison results persisted across restarts (BA Question 3)? A: No, in memory for the session; persistence is a follow-up story. Source: reviewer (Explore Review), BA task BR-7.
+- Q: Is the collection runner covered? A: No, the runner stays out of scope for this change. Source: reviewer (Explore Review), exploration.
+- Q: Which repository is the target? A: The docs and code repository is `IvanPiontkevich/bruno` (the story's merge request). The BA task's Technical Considerations names another host (Gap-5). Source: exploration default; a person confirms it (see status.md).
+
+## Traceability
+- S3/AC-1: `schema-baseline` / Requirement: save baseline; tasks: to be added by Fast-forward
+- S3/AC-2: `schema-comparison` / Requirement: detect added, removed and type-changed paths; tasks: to be added by Fast-forward
+- S3/AC-3: `schema-comparison` / Requirement: matches baseline; tasks: to be added by Fast-forward
+- S3/AC-4: `schema-comparison` / Requirement: ignore paths; tasks: to be added by Fast-forward
+- S3/AC-5: `schema-baseline` / Requirement: update and delete baseline; tasks: to be added by Fast-forward
+- S3/AC-6: `export-schema-warning` / Requirement: warn before export; tasks: to be added by Fast-forward
+- S3/AC-7: `export-schema-warning` / Requirement: no warning without mismatches; tasks: to be added by Fast-forward
+- S3/AC-8: `schema-comparison` / Requirement: non-JSON responses are not compared; tasks: to be added by Fast-forward
+- S3/AC-9: `baseline-storage` / Requirement: baseline follows the request; tasks: to be added by Fast-forward
+
+## Test Scope
+In this flow: unit tests for schema inference, comparison, ignore rules and the baseline file format (`packages/bruno-app`, `packages/bruno-electron`), and integration tests for save, alert on change, ignore path, pre-export warning, baseline follows rename and delete, and non-JSON responses (`packages/bruno-electron/tests/` and the app specs). The scaffolding runs no new runner: the existing Jest setup of each package is used.
+Left to the test flow:
+- S3/AC-2 and S3/AC-3 visual alert and badge in a real browser: UI - the layout and styling cannot be shown by a unit or integration test.
+- S3/AC-6 and S3/AC-7 export dialog warning end to end: end-to-end - the ShareCollection flow runs in the Electron app (Playwright, under `/tests`).
+- S3/AC-1 saving from the response pane in a real browser: UI - the action runs in the rendered response pane.
+- NFR target of under 100 ms for a 1 MB response: performance - needs timed runs in the app.
+- Existing suites that may be affected: `/tests/export` (end to end) and the ResponsePane specs under `packages/bruno-app/src/components/ResponsePane`.

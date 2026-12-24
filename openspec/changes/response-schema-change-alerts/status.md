@@ -1,9 +1,16 @@
-Status: proposed
-Step: Proposal
+Status: planned
+Step: Fast-forward
 Schema: spec-driven
-Pass: 2
+Pass: 1
 Round: 2
 Open questions: 0
+Validation: passed (openspec validate response-schema-change-alerts --strict, CLI v2.4.2 at /workdir/tools/openspec)
+
+## Artifacts
+- proposal: done (traceability filled with task ids; no other change)
+- specs: done (schema-baseline, schema-comparison, baseline-storage, export-schema-warning)
+- design: done (written; no open questions)
+- tasks: done (groups 1 to 6; tracks app, electron, cli, docs)
 
 ## Questions
-None. Reviewer answers from proposal pass 1 review: Q1 B (BA task kept as it is, the proposal's Clarifications win), Q2 A (target repository IvanPiontkevich/bruno).
+None.

@@ -58,25 +58,28 @@ None. No capability exists under `openspec/specs/` yet, so every capability is n
 - Q: Are gRPC and WebSocket requests covered? A: No, they do not use this action. Source: reviewer (proposal pass 1 review).
 
 ## Traceability
-- S3/AC-1: `schema-baseline` / Requirement: save baseline; tasks: to be added by Fast-forward
-- S3/AC-2: `schema-comparison` / Requirement: detect added, removed and type-changed paths; tasks: to be added by Fast-forward
-- S3/AC-3: `schema-comparison` / Requirement: matches baseline; tasks: to be added by Fast-forward
-- S3/AC-4: `schema-comparison` / Requirement: ignore paths; tasks: to be added by Fast-forward
-- S3/AC-5: `schema-baseline` / Requirement: update and delete baseline; tasks: to be added by Fast-forward
-- S3/AC-6: `export-schema-warning` / Requirement: warn before export; tasks: to be added by Fast-forward
-- S3/AC-7: `export-schema-warning` / Requirement: no warning without mismatches; tasks: to be added by Fast-forward
-- S3/AC-8: `schema-comparison` / Requirement: non-JSON responses are not compared; tasks: to be added by Fast-forward
-- S3/AC-9: `baseline-storage` / Requirement: baseline follows the request; tasks: to be added by Fast-forward
-- BR-5: `schema-baseline` / Requirement: saving from a non-2xx response needs confirmation; tasks: to be added by Fast-forward
-- FR-5: `schema-baseline` / Requirement: view the saved baseline; tasks: to be added by Fast-forward
-- Corrupted or unreadable baseline: `schema-baseline` / Requirement: corrupted baseline is reported and can be re-saved; tasks: to be added by Fast-forward
-- Write failure: `schema-baseline` / Requirement: a failed write keeps the previous baseline; tasks: to be added by Fast-forward
-- Auditability: `schema-baseline` / Requirement: baseline records its creation and last update; tasks: to be added by Fast-forward
-- EC-6: `schema-comparison` / Requirement: oversized or too deep responses are skipped; tasks: to be added by Fast-forward
-- Compared responses: `schema-comparison` / Requirement: only completed responses are compared; tasks: to be added by Fast-forward
-- Moves between collections: `baseline-storage` / Requirement: baseline moves with the request to another collection; tasks: to be added by Fast-forward
-- Cloning: `baseline-storage` / Requirement: a cloned or pasted request starts without a baseline; tasks: to be added by Fast-forward
-- Documentation: user guide `docs/response-schema-baselines.md`; tasks: to be added by Fast-forward
+- S3/AC-1: `schema-baseline` / Requirement: save baseline; tasks 1.1, 2.1, 2.2, 4.4
+- S3/AC-2: `schema-comparison` / Requirement: detect added, removed and type-changed paths; tasks 1.2, 4.2, 4.7
+- S3/AC-3: `schema-comparison` / Requirement: matches baseline; tasks 1.2, 4.2, 4.6
+- S3/AC-4: `schema-comparison` / Requirement: ignore paths; tasks 1.4, 4.7, 4.8
+- S3/AC-5: `schema-baseline` / Requirement: update and delete baseline; tasks 1.5, 2.1, 2.2, 4.1, 4.7, 4.8
+- S3/AC-6: `export-schema-warning` / Requirement: warn before export; tasks 5.1, 5.2
+- S3/AC-7: `export-schema-warning` / Requirement: no warning without mismatches; tasks 5.1, 5.2
+- S3/AC-8: `schema-comparison` / Requirement: non-JSON responses are not compared; tasks 1.3, 4.3, 4.6
+- S3/AC-9: `baseline-storage` / Requirements: baseline follows the request (rename, delete, migration, OpenAPI sync), baselines are stored in .schemas and are not requests; tasks 2.3, 2.4, 2.5, 2.8, 2.9, 3.1
+- BR-3, BR-8, EC-1, EC-2: `schema-comparison` / Requirement: array items and null follow the union rules; tasks 1.2
+- EC-3: `schema-comparison` / Requirement: root type change is one change; tasks 1.3
+- BR-5: `schema-baseline` / Requirement: saving from a non-2xx response needs confirmation; tasks 4.4
+- FR-5: `schema-baseline` / Requirement: view the saved baseline; tasks 4.8
+- Corrupted or unreadable baseline: `schema-baseline` / Requirement: corrupted baseline is reported and can be re-saved; tasks 1.5, 2.1, 4.5
+- Write failure: `schema-baseline` / Requirement: a failed write keeps the previous baseline; tasks 2.1, 2.2, 4.5
+- Auditability: `schema-baseline` / Requirement: baseline records its creation and last update; tasks 1.5, 2.1
+- EC-6: `schema-comparison` / Requirement: oversized or too deep responses are skipped; tasks 1.1, 4.3
+- Compared responses: `schema-comparison` / Requirement: only completed responses are compared; tasks 4.3
+- BR-7: `schema-comparison` / Requirement: comparison results live for the session; tasks 4.1
+- Moves between collections: `baseline-storage` / Requirement: baseline moves with the request to another collection; tasks 2.6
+- Cloning: `baseline-storage` / Requirement: a cloned or pasted request starts without a baseline; tasks 2.7
+- Documentation: task 6.1 (a document, not behaviour, so no requirement)
 
 ## Test Scope
 In this flow: unit tests for schema inference, comparison, ignore rules, the baseline file format and the not-comparable cases (`packages/bruno-app`, `packages/bruno-electron`), and integration tests for save, alert on change, ignore path, pre-export warning, baseline follows rename, move, clone and delete, corrupted file, write failure and non-JSON responses (`packages/bruno-electron/tests/` and the app specs). The scaffolding runs no new runner: the existing Jest setup of each package is used.

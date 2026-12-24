@@ -43,6 +43,13 @@ The system SHALL move the baseline to the target collection's `.schemas/` folder
 - **WHEN** the moved request gets a numeric suffix because the target already has a request with that name
 - **THEN** the baseline file gets the same suffix
 
+### Requirement: ZIP export includes the baselines
+The system SHALL include the `.schemas/` baseline files of a collection in its ZIP export, so the exported collection carries its baselines.
+
+#### Scenario: ZIP export includes the baselines
+- **WHEN** the user exports a collection with baselines as ZIP
+- **THEN** the archive contains the `.schemas/` baseline files of that collection
+
 ### Requirement: a cloned or pasted request starts without a baseline
 The system SHALL copy baselines when a collection is cloned, and SHALL NOT copy a baseline when a request or folder is cloned or pasted, so the new item starts without a baseline.
 

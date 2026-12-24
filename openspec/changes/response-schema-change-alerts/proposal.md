@@ -80,6 +80,7 @@ None. No capability exists under `openspec/specs/` yet, so every capability is n
 - BR-7: `schema-comparison` / Requirement: comparison results live for the session; tasks 4.1
 - Moves between collections: `baseline-storage` / Requirement: baseline moves with the request to another collection; tasks 2.6
 - Cloning: `baseline-storage` / Requirement: a cloned or pasted request starts without a baseline; tasks 2.7
+- ZIP export: `baseline-storage` / Requirement: ZIP export includes the baselines; tasks 5.2
 - Documentation: task 6.1 (a document, not behaviour, so no requirement)
 
 ## Test Scope
@@ -88,5 +89,6 @@ Left to the test flow:
 - S3/AC-2 and S3/AC-3 visual alert and badge in a real browser: UI - the layout and styling cannot be shown by a unit or integration test.
 - S3/AC-6 and S3/AC-7 export dialog warning end to end: end-to-end - the ShareCollection flow runs in the Electron app (Playwright, under `/tests`).
 - S3/AC-1 saving from the response pane in a real browser: UI - the action runs in the rendered response pane.
+- schema-comparison "restart clears comparison results" (BR-7, EC-8): application restart - needs the packaged app to be restarted; the unit test covers only a fresh in-memory store.
 - NFR target of under 100 ms for a 1 MB response: performance - needs timed runs in the app.
 - Existing suites that may be affected: `/tests/export` (end to end) and the ResponsePane specs under `packages/bruno-app/src/components/ResponsePane`.

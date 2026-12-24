@@ -110,3 +110,4 @@ The system SHALL keep the latest comparison result of each request in memory onl
 #### Scenario: restart clears comparison results
 - **WHEN** the app is restarted after a request was compared
 - **THEN** the request has no comparison result and is not listed in any pre-export warning until it is executed again
+- **NOTE** an application restart is checked by hand in the test flow (see proposal.md, Test Scope, "Left to the test flow"); the unit test covers only a fresh in-memory store

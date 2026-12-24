@@ -38,6 +38,11 @@ The system SHALL exclude an ignored path and all paths nested under it from the 
 - **WHEN** the user enters an ignore path that is not in the alert notation
 - **THEN** "Invalid path format." is shown and the path is not added
 
+#### Scenario: S3/AC-4 an ignored path is removed from the ignore list
+- **WHEN** the user selects "Remove from ignore list" for an entry of the request's ignore list
+- **THEN** the path is removed from the ignore list
+- **AND** later executions compare that path again
+
 ### Requirement: non-JSON responses are not compared
 The system SHALL not compare a response whose body is not valid JSON, SHALL raise no alert for it, and SHALL show an informational message that schema comparison is not available for the response.
 
@@ -103,6 +108,14 @@ The system SHALL report a change of the JSON root type (object to array, or the 
 - **WHEN** the baseline root is an object and the response root is an array
 - **THEN** the comparison result contains one root-level type change
 - **AND** no nested path is listed as removed
+
+### Requirement: a comparison never blocks a request
+The system SHALL run inference and comparison after the response is stored, SHALL NOT delay the request or the display of its response for them, and SHALL NOT fail the request when they fail.
+
+#### Scenario: a failure in inference does not stop the response
+- **WHEN** inference or comparison throws an error for a completed response
+- **THEN** the request is shown as completed with its response
+- **AND** the schema status of the request is "not available"
 
 ### Requirement: comparison results live for the session
 The system SHALL keep the latest comparison result of each request in memory only, SHALL NOT persist it, and SHALL treat requests as not checked after an app restart until they are executed again.
